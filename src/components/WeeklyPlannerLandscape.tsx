@@ -58,8 +58,13 @@ const calculateWeekNumber = (date: Date): number => {
 };
 
 const WeeklyPlanner: React.FC = () => {
-  const { currentMonth, currentYear, backgroundColor, fontColor } =
-    usePlannerContext();
+  const {
+    currentMonth,
+    currentYear,
+    backgroundColor,
+    fontColor,
+    containerColor,
+  } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const [headerImage, setHeaderImage] = useState<string | null>(null);
@@ -204,8 +209,8 @@ const WeeklyPlanner: React.FC = () => {
             return (
               <div
                 key={index}
-                className="flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden"
-                style={{ height: 260 }}
+                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
+                style={{ height: 260, backgroundColor: containerColor }}
               >
                 <div className="flex justify-between items-center p-2 border-b border-gray-200">
                   <span
@@ -226,7 +231,10 @@ const WeeklyPlanner: React.FC = () => {
               </div>
             );
           })}
-          <div className="flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div
+            className="flex flex-col rounded-lg border border-gray-200 overflow-hidden"
+            style={{ backgroundColor: containerColor }}
+          >
             <div className="p-2 border-b border-gray-200">
               <span className="text-lg font-bold " style={{ color: fontColor }}>
                 JEGYZETEK:

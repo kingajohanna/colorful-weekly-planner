@@ -2,13 +2,19 @@ import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
 import WeeklyPlannerPortrait from "@/components/WeeklyPlannerPortrait";
-import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
+import { setSeconds } from "date-fns";
 
 const PlannerApp = () => {
-  const { backgroundColor, setBackgroundColor, fontColor, setFontColor } =
-    usePlannerContext();
+  const {
+    backgroundColor,
+    setBackgroundColor,
+    fontColor,
+    setFontColor,
+    containerColor,
+    setContainerColor,
+  } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
 
   // Add print styles when component mounts
@@ -43,6 +49,29 @@ const PlannerApp = () => {
     };
   }, []);
 
+  const renderColorPicker = (
+    title: string,
+    color: string,
+    setColor: (color: string) => void
+  ) => {
+    return (
+      <>
+        <input
+          type="color"
+          className="ml-4 h-8 w-8 border-none cursor-pointer"
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+        />
+        <span
+          className="ml-2 text-lg font-semibold print:hidden"
+          style={{ color: fontColor }}
+        >
+          {title}
+        </span>
+      </>
+    );
+  };
+
   return (
     <div className={`min-h-screen  p-4`} style={{ backgroundColor }}>
       <div className="max-w-6xl mx-auto overflow-hidden">
@@ -60,31 +89,19 @@ const PlannerApp = () => {
             {isPortrait ? "Portrait" : "Landscape"}
           </span>
 
-          <input
-            type="color"
-            className="ml-4 h-8 w-8 border-none cursor-pointer"
-            value={backgroundColor}
-            onChange={(e) => setBackgroundColor(e.target.value)}
-          />
-          <span
-            className="ml-2 text-lg font-semibold print:hidden"
-            style={{ color: fontColor }}
-          >
-            Background Color
-          </span>
+          {renderColorPicker(
+            "Background Color",
+            backgroundColor,
+            setBackgroundColor
+          )}
 
-          <input
-            type="color"
-            className="ml-4 h-8 w-8 border-none cursor-pointer"
-            value={fontColor}
-            onChange={(e) => setFontColor(e.target.value)}
-          />
-          <span
-            className="ml-2 text-lg font-semibold print:hidden"
-            style={{ color: fontColor }}
-          >
-            Font Color
-          </span>
+          {renderColorPicker("Font Color", fontColor, setFontColor)}
+
+          {renderColorPicker(
+            "Container Color",
+            containerColor,
+            setContainerColor
+          )}
         </div>
         <MonthHeader />
         {isPortrait ? <WeeklyPlannerPortrait /> : <WeeklyPlanner />}
