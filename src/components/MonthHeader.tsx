@@ -20,16 +20,13 @@ const monthTranslations = [
 ];
 
 const MonthHeader: React.FC = () => {
-  const { currentMonth, currentYear, setMonth } = usePlannerContext();
-
-  const bgColorClass = `bg-planner-${format(
-    new Date(currentYear, currentMonth),
-    "MMM"
-  ).toLowerCase()}`;
+  const { currentMonth, currentYear, setMonth, backgroundColor } =
+    usePlannerContext();
 
   return (
     <div
-      className={`flex items-center justify-between px-4 py-2 print:justify-center ${bgColorClass}`}
+      className={`flex items-center justify-between px-4 py-2 print:justify-center`}
+      style={{ backgroundColor }}
     >
       <Button
         variant="outline"

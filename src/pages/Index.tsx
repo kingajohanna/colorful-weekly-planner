@@ -3,19 +3,13 @@ import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
 import WeeklyPlannerPortrait from "@/components/WeeklyPlannerPortrait";
 import { format } from "date-fns";
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 
 const PlannerApp = () => {
-  const { currentMonth } = usePlannerContext();
+  const { currentMonth, backgroundColor, setBackgroundColor } =
+    usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
-
-  // Determine the background color class based on the current month
-  const bgColorClass = `bg-planner-${format(
-    new Date(2023, currentMonth),
-    "MMM"
-  ).toLowerCase()}`;
 
   // Add print styles when component mounts
   useEffect(() => {
@@ -50,7 +44,7 @@ const PlannerApp = () => {
   }, []);
 
   return (
-    <div className={`min-h-screen ${bgColorClass} p-4 print:bg-white`}>
+    <div className={`min-h-screen  p-4`} style={{ backgroundColor }}>
       <div className="max-w-6xl mx-auto overflow-hidden">
         <div className="flex items-center print:hidden">
           <Switch
@@ -60,6 +54,16 @@ const PlannerApp = () => {
 
           <span className="text-lg font-semibold text-planner-navy print:hidden">
             {isPortrait ? "Portrait" : "Landscape"}
+          </span>
+
+          <input
+            type="color"
+            className="ml-4 h-8 w-8 border-none cursor-pointer"
+            value={backgroundColor}
+            onChange={(e) => setBackgroundColor(e.target.value)}
+          />
+          <span className="ml-2 text-lg font-semibold text-planner-navy print:hidden">
+            Background Color
           </span>
         </div>
         <MonthHeader />

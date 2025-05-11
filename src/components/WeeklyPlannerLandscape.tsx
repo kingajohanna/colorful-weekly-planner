@@ -58,7 +58,7 @@ const calculateWeekNumber = (date: Date): number => {
 };
 
 const WeeklyPlanner: React.FC = () => {
-  const { currentMonth, currentYear, notes, updateNote } = usePlannerContext();
+  const { currentMonth, currentYear, backgroundColor } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const [headerImage, setHeaderImage] = useState<string | null>(null);
@@ -90,17 +90,6 @@ const WeeklyPlanner: React.FC = () => {
     textareaRefs.current = textareaRefs.current.slice(0, weekdays.length);
   }, [selectedWeekIndex]);
 
-  // Generate month name in capital letters for the sidebar
-  const monthName = format(
-    new Date(currentYear, currentMonth),
-    "MMM"
-  ).toUpperCase();
-
-  const bgColorClass = `bg-planner-${format(
-    new Date(currentYear, currentMonth),
-    "MMM"
-  ).toLowerCase()}`;
-
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -117,7 +106,7 @@ const WeeklyPlanner: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col ${bgColorClass}`}>
+    <div className={`flex flex-col`} style={{ backgroundColor }}>
       {/* Week selector */}
       <div className="flex justify-between p-4 print:hidden">
         <Button
@@ -189,7 +178,8 @@ const WeeklyPlanner: React.FC = () => {
       <div className=" rounded-lg print:gap-1 flex flex-col">
         {/* Month sidebar */}
         <div
-          className={`flex flex-col items-center justify-between p-2 rounded-lg text-planner-navy ${bgColorClass}`}
+          className={`flex flex-col items-center justify-between p-2 rounded-lg text-planner-navy `}
+          style={{ backgroundColor }}
         >
           <div className="text-6xl font-bold tracking-tighter ">
             {monthTranslations[currentMonth]}
