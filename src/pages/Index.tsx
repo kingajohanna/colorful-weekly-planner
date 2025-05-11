@@ -1,19 +1,21 @@
-
-import { usePlannerContext, PlannerProvider } from '@/contexts/PlannerContext';
-import MonthHeader from '@/components/MonthHeader';
-import WeeklyPlanner from '@/components/WeeklyPlanner';
-import { format } from 'date-fns';
-import { useEffect } from 'react';
+import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
+import MonthHeader from "@/components/MonthHeader";
+import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
+import { format } from "date-fns";
+import { useEffect } from "react";
 
 const PlannerApp = () => {
   const { currentMonth } = usePlannerContext();
-  
+
   // Determine the background color class based on the current month
-  const bgColorClass = `bg-planner-${format(new Date(2023, currentMonth), 'MMM').toLowerCase()}`;
-  
+  const bgColorClass = `bg-planner-${format(
+    new Date(2023, currentMonth),
+    "MMM"
+  ).toLowerCase()}`;
+
   // Add print styles when component mounts
   useEffect(() => {
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.innerHTML = `
       @media print {
         body {
@@ -42,10 +44,10 @@ const PlannerApp = () => {
       document.head.removeChild(style);
     };
   }, []);
-  
+
   return (
     <div className={`min-h-screen ${bgColorClass} p-4 print:bg-white`}>
-      <div className="max-w-6xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden">
+      <div className="max-w-6xl mx-auto bg-white overflow-hidden">
         <MonthHeader />
         <WeeklyPlanner />
       </div>
