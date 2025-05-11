@@ -14,10 +14,10 @@ const MonthHeader: React.FC = () => {
   const { currentMonth, currentYear, setMonth } = usePlannerContext();
   
   return (
-    <div className="flex items-center justify-between px-4 py-2">
+    <div className="flex items-center justify-between px-4 py-2 print:justify-center">
       <Button 
         variant="outline" 
-        className="text-planner-navy" 
+        className="text-planner-navy print:hidden" 
         onClick={() => setMonth(currentMonth - 1)}
       >
         <ArrowLeft className="h-4 w-4" />
@@ -29,7 +29,7 @@ const MonthHeader: React.FC = () => {
       
       <Button 
         variant="outline" 
-        className="text-planner-navy" 
+        className="text-planner-navy print:hidden" 
         onClick={() => setMonth(currentMonth + 1)}
       >
         <ArrowRight className="h-4 w-4" />

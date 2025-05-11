@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { usePlannerContext } from '@/contexts/PlannerContext';
 import { format, startOfMonth, endOfMonth, eachWeekOfInterval, startOfWeek, endOfWeek, eachDayOfInterval, getWeek } from 'date-fns';
 import { Button } from '@/components/ui/button';
+import { Image, Printer } from 'lucide-react';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const weekdayTranslations: Record<string, string> = {
@@ -26,6 +27,8 @@ const WeeklyPlanner: React.FC = () => {
   const { currentMonth, currentYear, notes, updateNote } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+  const [headerImage, setHeaderImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Get the current month's start and end dates
   const monthStart = startOfMonth(new Date(currentYear, currentMonth));
@@ -58,13 +61,68 @@ const WeeklyPlanner: React.FC = () => {
 
   const bgColorClass = `bg-planner-${format(new Date(currentYear, currentMonth), 'MMM').toLowerCase()}`;
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setHeaderImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="flex flex-col">
-      {/* Week selector */}
-      <div className="flex justify-between p-4">
+      {/* Image upload and print buttons */}
+      <div className="flex justify-between items-center p-4 print:hidden">
+        <div className="flex items-center gap-2">
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            accept="image/*"
+            onChange={handleImageUpload}
+          />
+          <Button
+            variant="outline"
+            className="gap-2 text-planner-navy"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Image className="h-4 w-4" />
+            Add Header Image
+          </Button>
+        </div>
         <Button
           variant="outline"
-          className="text-planner-navy"
+          className="gap-2 text-planner-navy"
+          onClick={handlePrint}
+        >
+          <Printer className="h-4 w-4" />
+          Print Week
+        </Button>
+      </div>
+
+      {/* Header image display */}
+      {headerImage && (
+        <div className="px-4 pb-4">
+          <img
+            src={headerImage}
+            alt="Weekly calendar header"
+            className="w-full h-auto object-contain max-h-60 rounded-lg"
+          />
+        </div>
+      )}
+
+      {/* Week selector */}
+      <div className="flex justify-between p-4 print:pb-6">
+        <Button
+          variant="outline"
+          className="text-planner-navy print:hidden"
           onClick={() => setSelectedWeekIndex(prev => Math.max(0, prev - 1))}
           disabled={selectedWeekIndex === 0}
         >
@@ -75,7 +133,7 @@ const WeeklyPlanner: React.FC = () => {
         </span>
         <Button
           variant="outline"
-          className="text-planner-navy"
+          className="text-planner-navy print:hidden"
           onClick={() => setSelectedWeekIndex(prev => Math.min(weeksInMonth.length - 1, prev + 1))}
           disabled={selectedWeekIndex === weeksInMonth.length - 1}
         >
@@ -84,7 +142,7 @@ const WeeklyPlanner: React.FC = () => {
       </div>
 
       {/* Weekly planner grid */}
-      <div className="grid grid-cols-8 gap-2 p-4 rounded-lg">
+      <div className="grid grid-cols-8 gap-2 p-4 rounded-lg print:gap-1">
         {/* Month sidebar */}
         <div className={`flex flex-col items-center justify-between p-6 rounded-lg text-planner-navy ${bgColorClass}`}>
           <div className="text-8xl font-bold tracking-tighter">{monthName}</div>
@@ -111,7 +169,7 @@ const WeeklyPlanner: React.FC = () => {
               </div>
               <textarea
                 ref={el => textareaRefs.current[index] = el}
-                className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px]"
+                className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px] print:min-h-[100px]"
                 placeholder="Notes for the day..."
                 value={notes[noteKey] || ''}
                 onChange={(e) => updateNote(noteKey, e.target.value)}
@@ -126,7 +184,7 @@ const WeeklyPlanner: React.FC = () => {
             <span className="text-lg font-bold text-planner-navy">JEGYZETEK:</span>
           </div>
           <textarea
-            className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px]"
+            className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px] print:min-h-[100px]"
             placeholder="Weekly notes..."
             value={notes[`${currentYear}-${currentMonth}-${weekNumber}-notes`] || ''}
             onChange={(e) => updateNote(`${currentYear}-${currentMonth}-${weekNumber}-notes`, e.target.value)}
