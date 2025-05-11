@@ -1,11 +1,15 @@
 import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
+import WeeklyPlannerPortrait from "@/components/WeeklyPlannerPortrait";
 import { format } from "date-fns";
 import { useEffect } from "react";
+import { useState } from "react";
+import { Switch } from "@/components/ui/switch";
 
 const PlannerApp = () => {
   const { currentMonth } = usePlannerContext();
+  const [isPortrait, setIsPortrait] = useState(false);
 
   // Determine the background color class based on the current month
   const bgColorClass = `bg-planner-${format(
@@ -47,9 +51,19 @@ const PlannerApp = () => {
 
   return (
     <div className={`min-h-screen ${bgColorClass} p-4 print:bg-white`}>
-      <div className="max-w-6xl mx-auto bg-white overflow-hidden">
+      <div className="max-w-6xl mx-auto overflow-hidden">
+        <div className="flex items-center print:hidden">
+          <Switch
+            className="text-planner-navy print:hidden m-4"
+            onClick={() => setIsPortrait(!isPortrait)}
+          />
+
+          <span className="text-lg font-semibold text-planner-navy print:hidden">
+            {isPortrait ? "Portrait" : "Landscape"}
+          </span>
+        </div>
         <MonthHeader />
-        <WeeklyPlanner />
+        {isPortrait ? <WeeklyPlannerPortrait /> : <WeeklyPlanner />}
       </div>
     </div>
   );

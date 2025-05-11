@@ -218,13 +218,6 @@ const WeeklyPlanner: React.FC = () => {
                     <span className="text-sm">{dayNumber}</span>
                   </div>
                 </div>
-                <textarea
-                  ref={(el) => (textareaRefs.current[index] = el)}
-                  className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px] print:hidden"
-                  placeholder="Notes for the day..."
-                  value={notes[noteKey] || ""}
-                  onChange={(e) => updateNote(noteKey, e.target.value)}
-                />
               </div>
             );
           })}
@@ -234,20 +227,6 @@ const WeeklyPlanner: React.FC = () => {
                 JEGYZETEK:
               </span>
             </div>
-            <textarea
-              className="flex-grow p-2 text-sm outline-none resize-none min-h-[150px] print:hidden"
-              placeholder="Weekly notes..."
-              value={
-                notes[`${currentYear}-${currentMonth}-${weekNumber}-notes`] ||
-                ""
-              }
-              onChange={(e) =>
-                updateNote(
-                  `${currentYear}-${currentMonth}-${weekNumber}-notes`,
-                  e.target.value
-                )
-              }
-            />
           </div>
         </div>
       </div>
