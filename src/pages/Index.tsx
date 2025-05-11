@@ -2,9 +2,11 @@ import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
 import WeeklyPlannerPortrait from "@/components/WeeklyPlannerPortrait";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { setSeconds } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { Image, Printer } from "lucide-react";
 
 const PlannerApp = () => {
   const {
@@ -14,8 +16,11 @@ const PlannerApp = () => {
     setFontColor,
     containerColor,
     setContainerColor,
+    headerImage,
+    setHeaderImage,
   } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Add print styles when component mounts
   useEffect(() => {
@@ -49,16 +54,31 @@ const PlannerApp = () => {
     };
   }, []);
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setHeaderImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
   const renderColorPicker = (
     title: string,
     color: string,
     setColor: (color: string) => void
   ) => {
     return (
-      <>
+      <div className="flex items-center">
         <input
           type="color"
-          className="ml-4 h-8 w-8 border-none cursor-pointer"
+          className="h-8 w-8 border-none cursor-pointer"
           value={color}
           onChange={(e) => setColor(e.target.value)}
         />
@@ -68,16 +88,16 @@ const PlannerApp = () => {
         >
           {title}
         </span>
-      </>
+      </div>
     );
   };
 
   return (
     <div className={`min-h-screen  p-4`} style={{ backgroundColor }}>
-      <div className="max-w-6xl mx-auto overflow-hidden">
-        <div className="flex items-center print:hidden">
+      <div className="flex items-center gap-4 print:hidden">
+        <div className="flex items-center gap-2 p-4">
           <Switch
-            className="print:hidden m-4"
+            className="print:hidden "
             style={{ color: fontColor }}
             onClick={() => setIsPortrait(!isPortrait)}
           />
@@ -88,24 +108,53 @@ const PlannerApp = () => {
           >
             {isPortrait ? "Portrait" : "Landscape"}
           </span>
-
-          {renderColorPicker(
-            "Background Color",
-            backgroundColor,
-            setBackgroundColor
-          )}
-
-          {renderColorPicker("Font Color", fontColor, setFontColor)}
-
-          {renderColorPicker(
-            "Container Color",
-            containerColor,
-            setContainerColor
-          )}
         </div>
-        <MonthHeader />
-        {isPortrait ? <WeeklyPlannerPortrait /> : <WeeklyPlanner />}
+
+        {renderColorPicker(
+          "Background Color",
+          backgroundColor,
+          setBackgroundColor
+        )}
+
+        {renderColorPicker("Font Color", fontColor, setFontColor)}
+
+        {renderColorPicker(
+          "Container Color",
+          containerColor,
+          setContainerColor
+        )}
+
+        <div className="flex items-center ">
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            accept="image/*"
+            onChange={handleImageUpload}
+          />
+          <Button
+            variant="outline"
+            className="gap-2"
+            style={{ color: fontColor }}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Image className="h-4 w-4" />
+            Add Header Image
+          </Button>
+        </div>
+
+        <Button
+          variant="outline"
+          className="gap-2"
+          style={{ color: fontColor }}
+          onClick={handlePrint}
+        >
+          <Printer className="h-4 w-4" />
+          Print Week
+        </Button>
       </div>
+      <MonthHeader />
+      {isPortrait ? <WeeklyPlannerPortrait /> : <WeeklyPlanner />}
     </div>
   );
 };

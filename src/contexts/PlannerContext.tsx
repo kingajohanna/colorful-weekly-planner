@@ -11,6 +11,8 @@ interface PlannerContextType {
   setFontColor?: (color: string) => void;
   containerColor?: string;
   setContainerColor?: (color: string) => void;
+  headerImage?: string | null;
+  setHeaderImage?: (image: string | null) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -49,6 +51,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   );
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
+  const [headerImage, setHeaderImage] = useState<string | null>(null);
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
@@ -84,6 +87,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setFontColor,
         containerColor,
         setContainerColor,
+        headerImage,
+        setHeaderImage,
       }}
     >
       {children}
