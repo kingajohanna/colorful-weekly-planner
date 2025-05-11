@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,7 +62,23 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				// Month colors for the planner
+				planner: {
+					jan: '#b8e3f5', // Light blue (January)
+					feb: '#f7c4c4', // Light pink (February)
+					mar: '#c2e6c8', // Light green (March)
+					apr: '#f9e2ae', // Light yellow (April)
+					may: '#d4c2f0', // Light purple (May)
+					jun: '#f9c6de', // Light coral (June)
+					jul: '#ffcc99', // Light orange (July)
+					aug: '#c2e3da', // Light teal (August)
+					sep: '#e0c9a6', // Light tan (September)
+					oct: '#f9d199', // Light amber (October)
+					nov: '#c9d1e2', // Light lavender (November)
+					dec: '#d9eecc', // Light mint (December)
+					navy: '#1e3a5f', // Navy blue for text
+				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

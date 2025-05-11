@@ -1,0 +1,41 @@
+
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { usePlannerContext } from '@/contexts/PlannerContext';
+
+const months = [
+  'January', 'February', 'March', 'April', 
+  'May', 'June', 'July', 'August', 
+  'September', 'October', 'November', 'December'
+];
+
+const MonthHeader: React.FC = () => {
+  const { currentMonth, currentYear, setMonth } = usePlannerContext();
+  
+  return (
+    <div className="flex items-center justify-between px-4 py-2">
+      <Button 
+        variant="outline" 
+        className="text-planner-navy" 
+        onClick={() => setMonth(currentMonth - 1)}
+      >
+        <ArrowLeft className="h-4 w-4" />
+      </Button>
+      
+      <div className="text-3xl font-bold text-planner-navy">
+        {months[currentMonth]} {currentYear}
+      </div>
+      
+      <Button 
+        variant="outline" 
+        className="text-planner-navy" 
+        onClick={() => setMonth(currentMonth + 1)}
+      >
+        <ArrowRight className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+};
+
+export default MonthHeader;
