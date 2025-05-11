@@ -1,7 +1,8 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlannerContext } from '@/contexts/PlannerContext';
-import { format, getWeekOfYear, startOfMonth, endOfMonth, eachWeekOfInterval, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns';
+import { format, startOfMonth, endOfMonth, eachWeekOfInterval, startOfWeek, endOfWeek, eachDayOfInterval, getWeek } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const weekdayTranslations: Record<string, string> = {
@@ -14,8 +15,8 @@ const weekdayTranslations: Record<string, string> = {
   'Sunday': 'VASÁRNAP'
 };
 
-// Function to get the week number
-const getWeekOfYear = (date: Date): number => {
+// Function to get the week number - using our own implementation instead of conflicting with date-fns
+const calculateWeekNumber = (date: Date): number => {
   const startDate = new Date(date.getFullYear(), 0, 1);
   const days = Math.floor((date.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000));
   return Math.ceil((days + startDate.getDay() + 1) / 7);
@@ -40,7 +41,7 @@ const WeeklyPlanner: React.FC = () => {
   const selectedWeekStart = weeksInMonth[selectedWeekIndex];
   const selectedWeekEnd = endOfWeek(selectedWeekStart, { weekStartsOn: 1 });
   
-  const weekNumber = getWeekOfYear(selectedWeekStart);
+  const weekNumber = calculateWeekNumber(selectedWeekStart);
   
   const daysInSelectedWeek = eachDayOfInterval({
     start: selectedWeekStart,
