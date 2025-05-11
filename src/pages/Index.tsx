@@ -1,12 +1,13 @@
+
 import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
 import WeeklyPlannerPortrait from "@/components/WeeklyPlannerPortrait";
+import MonthlyPlanner from "@/components/MonthlyPlanner";
 import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import { setSeconds } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Image, Printer } from "lucide-react";
+import { Image, Printer, CalendarDays, CalendarMinus } from "lucide-react";
 
 const PlannerApp = () => {
   const {
@@ -18,6 +19,8 @@ const PlannerApp = () => {
     setContainerColor,
     headerImage,
     setHeaderImage,
+    isMonthlyView,
+    setIsMonthlyView,
   } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,21 +96,50 @@ const PlannerApp = () => {
   };
 
   return (
-    <div className={`min-h-screen  p-4`} style={{ backgroundColor }}>
-      <div className="flex items-center gap-4 print:hidden">
-        <div className="flex items-center gap-2 p-4">
-          <Switch
-            className="print:hidden "
-            style={{ color: fontColor }}
-            onClick={() => setIsPortrait(!isPortrait)}
-          />
+    <div className={`min-h-screen p-4`} style={{ backgroundColor }}>
+      <div className="flex items-center gap-4 print:hidden flex-wrap">
+        <div className="flex items-center gap-6 p-4">
+          <div className="flex items-center gap-2">
+            <Switch
+              className="print:hidden"
+              style={{ color: fontColor }}
+              checked={isMonthlyView}
+              onCheckedChange={() => setIsMonthlyView(!isMonthlyView)}
+            />
+            <span
+              className="text-lg font-semibold print:hidden"
+              style={{ color: fontColor }}
+            >
+              {isMonthlyView ? (
+                <div className="flex items-center gap-1">
+                  <CalendarDays className="h-4 w-4" />
+                  Monthly View
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <CalendarMinus className="h-4 w-4" />
+                  Weekly View
+                </div>
+              )}
+            </span>
+          </div>
 
-          <span
-            className="text-lg font-semibold print:hidden"
-            style={{ color: fontColor }}
-          >
-            {isPortrait ? "Portrait" : "Landscape"}
-          </span>
+          {!isMonthlyView && (
+            <div className="flex items-center gap-2">
+              <Switch
+                className="print:hidden"
+                style={{ color: fontColor }}
+                checked={isPortrait}
+                onCheckedChange={() => setIsPortrait(!isPortrait)}
+              />
+              <span
+                className="text-lg font-semibold print:hidden"
+                style={{ color: fontColor }}
+              >
+                {isPortrait ? "Portrait" : "Landscape"}
+              </span>
+            </div>
+          )}
         </div>
 
         {renderColorPicker(
@@ -150,11 +182,17 @@ const PlannerApp = () => {
           onClick={handlePrint}
         >
           <Printer className="h-4 w-4" />
-          Print Week
+          Print {isMonthlyView ? "Month" : "Week"}
         </Button>
       </div>
       <MonthHeader />
-      {isPortrait ? <WeeklyPlannerPortrait /> : <WeeklyPlanner />}
+      {isMonthlyView ? (
+        <MonthlyPlanner />
+      ) : isPortrait ? (
+        <WeeklyPlannerPortrait />
+      ) : (
+        <WeeklyPlanner />
+      )}
     </div>
   );
 };

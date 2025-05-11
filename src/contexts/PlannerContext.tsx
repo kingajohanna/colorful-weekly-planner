@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface PlannerContextType {
@@ -13,6 +14,8 @@ interface PlannerContextType {
   setContainerColor?: (color: string) => void;
   headerImage?: string | null;
   setHeaderImage?: (image: string | null) => void;
+  isMonthlyView: boolean;
+  setIsMonthlyView: (isMonthly: boolean) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -52,6 +55,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
   const [headerImage, setHeaderImage] = useState<string | null>(null);
+  const [isMonthlyView, setIsMonthlyView] = useState<boolean>(false);
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
@@ -89,6 +93,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setContainerColor,
         headerImage,
         setHeaderImage,
+        isMonthlyView,
+        setIsMonthlyView,
       }}
     >
       {children}
