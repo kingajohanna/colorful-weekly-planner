@@ -5,10 +5,10 @@ interface PlannerContextType {
   currentYear: number;
   setMonth: (month: number) => void;
   setYear: (year: number) => void;
-  notes: Record<string, string>;
-  updateNote: (key: string, content: string) => void;
   setBackgroundColor: (color: string) => void;
   backgroundColor: string;
+  fontColor?: string;
+  setFontColor?: (color: string) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -42,18 +42,14 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [notes, setNotes] = useState<Record<string, string>>({});
-  const [backgroundColor, setColor] = useState<string>(
+  const [backgroundColor, setBackgroundColor] = useState<string>(
     defaultMonthColor[currentMonth]
   );
-
-  const setBackgroundColor = (color: string) => {
-    setColor(color);
-  };
+  const [fontColor, setFontColor] = useState<string>("#1E3A5F");
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
-    setColor(monthColor);
+    setBackgroundColor(monthColor);
   }, [currentMonth]);
 
   const setMonth = (month: number) => {
@@ -72,10 +68,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
     setCurrentYear(year);
   };
 
-  const updateNote = (key: string, content: string) => {
-    setNotes((prev) => ({ ...prev, [key]: content }));
-  };
-
   return (
     <PlannerContext.Provider
       value={{
@@ -83,10 +75,10 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         currentYear,
         setMonth,
         setYear,
-        notes,
-        updateNote,
         backgroundColor,
         setBackgroundColor,
+        fontColor,
+        setFontColor,
       }}
     >
       {children}

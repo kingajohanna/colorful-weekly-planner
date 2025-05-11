@@ -20,7 +20,7 @@ const monthTranslations = [
 ];
 
 const MonthHeader: React.FC = () => {
-  const { currentMonth, currentYear, setMonth, backgroundColor } =
+  const { currentMonth, currentYear, setMonth, backgroundColor, fontColor } =
     usePlannerContext();
 
   return (
@@ -30,19 +30,24 @@ const MonthHeader: React.FC = () => {
     >
       <Button
         variant="outline"
-        className="text-planner-navy print:hidden"
+        className=" print:hidden"
+        style={{ color: fontColor }}
         onClick={() => setMonth(currentMonth - 1)}
       >
         <ArrowLeft className="h-4 w-4" />
       </Button>
 
-      <div className="text-3xl font-bold text-planner-navy print:hidden">
+      <div
+        className="text-3xl font-bold print:hidden"
+        style={{ color: fontColor }}
+      >
         {monthTranslations[currentMonth]} {currentYear}
       </div>
 
       <Button
         variant="outline"
-        className="text-planner-navy print:hidden"
+        className=" print:hidden"
+        style={{ color: fontColor }}
         onClick={() => setMonth(currentMonth + 1)}
       >
         <ArrowRight className="h-4 w-4" />

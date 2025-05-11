@@ -58,7 +58,8 @@ const calculateWeekNumber = (date: Date): number => {
 };
 
 const WeeklyPlanner: React.FC = () => {
-  const { currentMonth, currentYear, notes, updateNote } = usePlannerContext();
+  const { currentMonth, currentYear, backgroundColor, fontColor } =
+    usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const [headerImage, setHeaderImage] = useState<string | null>(null);
@@ -90,17 +91,6 @@ const WeeklyPlanner: React.FC = () => {
     textareaRefs.current = textareaRefs.current.slice(0, weekdays.length);
   }, [selectedWeekIndex]);
 
-  // Generate month name in capital letters for the sidebar
-  const monthName = format(
-    new Date(currentYear, currentMonth),
-    "MMM"
-  ).toUpperCase();
-
-  const bgColorClass = `bg-planner-${format(
-    new Date(currentYear, currentMonth),
-    "MMM"
-  ).toLowerCase()}`;
-
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -117,23 +107,28 @@ const WeeklyPlanner: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col ${bgColorClass}`}>
+    <div className={`flex flex-col`} style={{ backgroundColor }}>
       {/* Week selector */}
       <div className="flex justify-between p-4 print:hidden">
         <Button
           variant="outline"
-          className="text-planner-navy print:hidden"
+          className=" print:hidden"
+          style={{ color: fontColor }}
           onClick={() => setSelectedWeekIndex((prev) => Math.max(0, prev - 1))}
           disabled={selectedWeekIndex === 0}
         >
           Previous Week
         </Button>
-        <span className="text-lg font-semibold text-planner-navy print:hidden">
+        <span
+          className="text-lg font-semibold print:hidden"
+          style={{ color: fontColor }}
+        >
           {weekNumber}. HÉT
         </span>
         <Button
           variant="outline"
-          className="text-planner-navy print:hidden"
+          className="print:hidden"
+          style={{ color: fontColor }}
           onClick={() =>
             setSelectedWeekIndex((prev) =>
               Math.min(weeksInMonth.length - 1, prev + 1)
@@ -157,7 +152,8 @@ const WeeklyPlanner: React.FC = () => {
           />
           <Button
             variant="outline"
-            className="gap-2 text-planner-navy"
+            className="gap-2"
+            style={{ color: fontColor }}
             onClick={() => fileInputRef.current?.click()}
           >
             <Image className="h-4 w-4" />
@@ -166,7 +162,8 @@ const WeeklyPlanner: React.FC = () => {
         </div>
         <Button
           variant="outline"
-          className="gap-2 text-planner-navy"
+          className="gap-2"
+          style={{ color: fontColor }}
           onClick={handlePrint}
         >
           <Printer className="h-4 w-4" />
@@ -189,7 +186,8 @@ const WeeklyPlanner: React.FC = () => {
       <div className=" rounded-lg print:gap-1 flex flex-col">
         {/* Month sidebar */}
         <div
-          className={`flex flex-col items-center justify-between p-2 rounded-lg text-planner-navy ${bgColorClass}`}
+          className={`flex flex-col items-center justify-between p-2 rounded-lg `}
+          style={{ backgroundColor, color: fontColor }}
         >
           <div className="text-6xl font-bold tracking-tighter ">
             {monthTranslations[currentMonth]}
@@ -207,14 +205,22 @@ const WeeklyPlanner: React.FC = () => {
               <div
                 key={index}
                 className="flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden"
-                style={{ height: 160 }}
+                style={{ height: 260 }}
               >
                 <div className="flex justify-between items-center p-2 border-b border-gray-200">
-                  <span className="text-lg font-bold text-planner-navy">
+                  <span
+                    className="text-lg font-bold"
+                    style={{ color: fontColor }}
+                  >
                     {weekdayTranslations[dayName]}
                   </span>
-                  <div className="border border-planner-navy w-6 h-6 flex items-center justify-center rounded">
-                    <span className="text-sm">{dayNumber}</span>
+                  <div
+                    className="border w-6 h-6 flex items-center justify-center rounded"
+                    style={{ borderColor: fontColor }}
+                  >
+                    <span className="text-sm" style={{ color: fontColor }}>
+                      {dayNumber}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -222,7 +228,7 @@ const WeeklyPlanner: React.FC = () => {
           })}
           <div className="flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="p-2 border-b border-gray-200">
-              <span className="text-lg font-bold text-planner-navy">
+              <span className="text-lg font-bold " style={{ color: fontColor }}>
                 JEGYZETEK:
               </span>
             </div>

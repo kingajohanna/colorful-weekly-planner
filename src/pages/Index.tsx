@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 
 const PlannerApp = () => {
-  const { currentMonth, backgroundColor, setBackgroundColor } =
+  const { backgroundColor, setBackgroundColor, fontColor, setFontColor } =
     usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
 
@@ -48,11 +48,15 @@ const PlannerApp = () => {
       <div className="max-w-6xl mx-auto overflow-hidden">
         <div className="flex items-center print:hidden">
           <Switch
-            className="text-planner-navy print:hidden m-4"
+            className="print:hidden m-4"
+            style={{ color: fontColor }}
             onClick={() => setIsPortrait(!isPortrait)}
           />
 
-          <span className="text-lg font-semibold text-planner-navy print:hidden">
+          <span
+            className="text-lg font-semibold print:hidden"
+            style={{ color: fontColor }}
+          >
             {isPortrait ? "Portrait" : "Landscape"}
           </span>
 
@@ -62,8 +66,24 @@ const PlannerApp = () => {
             value={backgroundColor}
             onChange={(e) => setBackgroundColor(e.target.value)}
           />
-          <span className="ml-2 text-lg font-semibold text-planner-navy print:hidden">
+          <span
+            className="ml-2 text-lg font-semibold print:hidden"
+            style={{ color: fontColor }}
+          >
             Background Color
+          </span>
+
+          <input
+            type="color"
+            className="ml-4 h-8 w-8 border-none cursor-pointer"
+            value={fontColor}
+            onChange={(e) => setFontColor(e.target.value)}
+          />
+          <span
+            className="ml-2 text-lg font-semibold print:hidden"
+            style={{ color: fontColor }}
+          >
+            Font Color
           </span>
         </div>
         <MonthHeader />
