@@ -118,7 +118,7 @@ const MonthlyPlanner: React.FC = () => {
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
                   style={{
-                    height: printedA3 ? 105 : 92,
+                    height: (printedA3 ? 540 : 460) / weeks.length,
                   }}
                 >
                   <div className="flex justify-between">
