@@ -20,6 +20,8 @@ const PlannerApp = () => {
     setHeaderImage,
     isMonthlyView,
     setIsMonthlyView,
+    printedA3,
+    setPrintedA3,
   } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -94,51 +96,46 @@ const PlannerApp = () => {
     );
   };
 
+  const renderSwitch = (
+    title: string,
+    checked: boolean,
+    onCheckedChange: (checked: boolean) => void
+  ) => {
+    return (
+      <div className="flex items-center">
+        <Switch
+          className="print:hidden"
+          style={{ color: fontColor }}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+        />
+        <span
+          className="ml-2 text-lg font-semibold print:hidden"
+          style={{ color: fontColor }}
+        >
+          {title}
+        </span>
+      </div>
+    );
+  };
+
   return (
     <div className={`min-h-screen `} style={{ backgroundColor }}>
       <div className="flex items-center gap-4 print:hidden flex-wrap">
         <div className="flex items-center gap-6 p-4">
-          <div className="flex items-center gap-2">
-            <Switch
-              className="print:hidden"
-              style={{ color: fontColor }}
-              checked={isMonthlyView}
-              onCheckedChange={() => setIsMonthlyView(!isMonthlyView)}
-            />
-            <span
-              className="text-lg font-semibold print:hidden"
-              style={{ color: fontColor }}
-            >
-              {isMonthlyView ? (
-                <div className="flex items-center gap-1">
-                  <CalendarDays className="h-4 w-4" />
-                  Monthly View
-                </div>
-              ) : (
-                <div className="flex items-center gap-1">
-                  <CalendarMinus className="h-4 w-4" />
-                  Weekly View
-                </div>
-              )}
-            </span>
-          </div>
-
-          {!isMonthlyView && (
-            <div className="flex items-center ">
-              <Switch
-                className="print:hidden"
-                style={{ color: fontColor }}
-                checked={isPortrait}
-                onCheckedChange={() => setIsPortrait(!isPortrait)}
-              />
-              <span
-                className="text-lg font-semibold print:hidden"
-                style={{ color: fontColor }}
-              >
-                {isPortrait ? "Portrait" : "Landscape"}
-              </span>
-            </div>
+          {renderSwitch(
+            isMonthlyView ? "Monthly View" : "Weekly View",
+            isMonthlyView,
+            setIsMonthlyView
           )}
+
+          {!isMonthlyView &&
+            renderSwitch(
+              isPortrait ? "Portrait" : "Landscape",
+              isPortrait,
+              setIsPortrait
+            )}
+          {renderSwitch("A3 Print", printedA3, setPrintedA3)}
         </div>
 
         {renderColorPicker(

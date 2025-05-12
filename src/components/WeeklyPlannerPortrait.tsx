@@ -64,6 +64,7 @@ const WeeklyPlanner: React.FC = () => {
     backgroundColor,
     fontColor,
     containerColor,
+    printedA3,
   } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -129,7 +130,7 @@ const WeeklyPlanner: React.FC = () => {
       </div>
 
       {/* Header image display */}
-      <ImageCropping />
+      <ImageCropping aspect={printedA3 ? 4 / 3 : 16 / 9} />
 
       {/* Weekly planner grid */}
       <div className=" rounded-lg pt-2 flex flex-col">
@@ -154,7 +155,10 @@ const WeeklyPlanner: React.FC = () => {
               <div
                 key={index}
                 className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
-                style={{ height: 110, backgroundColor: containerColor }}
+                style={{
+                  height: printedA3 ? 130 : 110,
+                  backgroundColor: containerColor,
+                }}
               >
                 <div className="flex justify-between items-center p-2 ">
                   <span

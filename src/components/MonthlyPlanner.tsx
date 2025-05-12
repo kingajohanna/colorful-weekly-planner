@@ -22,6 +22,7 @@ const MonthlyPlanner: React.FC = () => {
     backgroundColor,
     fontColor,
     containerColor,
+    printedA3,
   } = usePlannerContext();
 
   // Get the current month's start and end dates
@@ -80,7 +81,7 @@ const MonthlyPlanner: React.FC = () => {
   return (
     <div className="flex flex-col" style={{ backgroundColor }}>
       {/* Header image display */}
-      <ImageCropping />
+      <ImageCropping aspect={printedA3 ? 4 / 3 : 16 / 9} />
       <div className="p-4">
         <div
           className="text-center text-4xl font-bold mb-2"
@@ -113,9 +114,12 @@ const MonthlyPlanner: React.FC = () => {
               week.map((day, dayIndex) => (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className={`border border-gray-200 min-h-[92px] p-2 ${
+                  className={`border border-gray-200 p-2 ${
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
+                  style={{
+                    height: printedA3 ? 105 : 92,
+                  }}
                 >
                   <div className="flex justify-between">
                     <span style={{ color: fontColor }}>{format(day, "d")}</span>
