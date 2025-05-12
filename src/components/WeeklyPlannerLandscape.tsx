@@ -9,8 +9,10 @@ import {
   endOfWeek,
   eachDayOfInterval,
   getWeek,
+  isSameMonth,
 } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { ImageCropping } from "./ImageCropping";
 
 const weekdays = [
   "Monday",
@@ -63,7 +65,6 @@ const WeeklyPlanner: React.FC = () => {
     backgroundColor,
     fontColor,
     containerColor,
-    headerImage,
   } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -129,16 +130,7 @@ const WeeklyPlanner: React.FC = () => {
       </div>
 
       {/* Header image display */}
-      {headerImage && (
-        <div className="px-4">
-          <img
-            src={headerImage}
-            alt="Weekly calendar header"
-            className="w-full h-auto object-contain rounded-lg"
-            style={{ maxHeight: "430px" }}
-          />
-        </div>
-      )}
+      <ImageCropping aspect={4 / 3} />
 
       {/* Weekly planner grid */}
       <div className=" rounded-lg pt-2 flex flex-col">
@@ -147,10 +139,10 @@ const WeeklyPlanner: React.FC = () => {
           className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
           style={{ backgroundColor, color: fontColor }}
         >
-          <div className="text-4xl font-bold tracking-tighter ">
-            {monthTranslations[currentMonth]}
+          <div className="text-2xl font-bold tracking-tighter ">
+            {monthTranslations[currentMonth]} {currentYear}
           </div>
-          <div className="text-2xl mt-2">{weekNumber}. HÉT</div>
+          <div className="text-xl mt-2">{weekNumber}. HÉT</div>
         </div>
 
         <div className="grid grid-cols-4 gap-2 p-4">
@@ -162,10 +154,14 @@ const WeeklyPlanner: React.FC = () => {
             return (
               <div
                 key={index}
-                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
-                style={{ height: 180, backgroundColor: containerColor }}
+                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden "
+                style={{ height: 165, backgroundColor: containerColor }}
               >
-                <div className="flex justify-between items-center p-2 border-b border-gray-200">
+                <div
+                  className={`flex justify-between items-center p-2 border-b border-gray-200  ${
+                    !isSameMonth(day, monthStart) ? "opacity-50" : ""
+                  }`}
+                >
                   <span
                     className="text-m font-bold"
                     style={{ color: fontColor }}

@@ -1,4 +1,3 @@
-
 import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
 import WeeklyPlanner from "@/components/WeeklyPlannerLandscape";
@@ -96,7 +95,7 @@ const PlannerApp = () => {
   };
 
   return (
-    <div className={`min-h-screen p-4`} style={{ backgroundColor }}>
+    <div className={`min-h-screen `} style={{ backgroundColor }}>
       <div className="flex items-center gap-4 print:hidden flex-wrap">
         <div className="flex items-center gap-6 p-4">
           <div className="flex items-center gap-2">
@@ -125,7 +124,7 @@ const PlannerApp = () => {
           </div>
 
           {!isMonthlyView && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center ">
               <Switch
                 className="print:hidden"
                 style={{ color: fontColor }}
