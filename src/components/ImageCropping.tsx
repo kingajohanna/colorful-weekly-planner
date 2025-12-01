@@ -36,7 +36,7 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
       {headerImage && (
         <div className="mr-4 ml-4">
           {cropToggle ? (
-            <div style={{ position: "relative", height: "345px" }}>
+            <div style={{ position: "relative", height: "500px" }}>
               <Cropper
                 image={headerImage}
                 crop={crop}
@@ -68,14 +68,16 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
           )}
         </div>
       )}
-      {cropToggle && (
-        <button
-          onClick={onCrop}
-          className="bg-blue-500 text-white px-4 py-2 rounded"
-        >
-          Crop
-        </button>
-      )}
+      <div className="flex flex-col items-center justify-center mt-4">
+        {cropToggle && (
+          <button
+            onClick={onCrop}
+            className="bg-blue-500 text-white px-4 py-2 rounded max-w-xs ali"
+          >
+            Crop
+          </button>
+        )}
+      </div>
     </>
   );
 };

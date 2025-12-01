@@ -31,7 +31,6 @@ const MonthHeader: React.FC = () => {
       <Button
         variant="outline"
         className=" print:hidden"
-        style={{ color: fontColor }}
         onClick={() => setMonth(currentMonth - 1)}
       >
         <ArrowLeft className="h-4 w-4" />
@@ -47,7 +46,6 @@ const MonthHeader: React.FC = () => {
       <Button
         variant="outline"
         className=" print:hidden"
-        style={{ color: fontColor }}
         onClick={() => setMonth(currentMonth + 1)}
       >
         <ArrowRight className="h-4 w-4" />

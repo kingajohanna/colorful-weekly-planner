@@ -9,6 +9,8 @@ interface PlannerContextType {
   backgroundColor: string;
   fontColor?: string;
   setFontColor?: (color: string) => void;
+  dayBoxFontColor?: string;
+  setDayBoxFontColor?: (color: string) => void;
   containerColor?: string;
   setContainerColor?: (color: string) => void;
   headerImage?: string | null;
@@ -17,6 +19,8 @@ interface PlannerContextType {
   setIsMonthlyView: (isMonthly: boolean) => void;
   printedA3?: boolean;
   setPrintedA3?: (isPrinted: boolean) => void;
+  useImageBasedColor?: boolean;
+  setUseImageBasedColor?: (use: boolean) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -54,10 +58,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
     defaultMonthColor[currentMonth]
   );
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
+  const [dayBoxFontColor, setDayBoxFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
   const [headerImage, setHeaderImage] = useState<string | null>(null);
   const [isMonthlyView, setIsMonthlyView] = useState<boolean>(false);
   const [printedA3, setPrintedA3] = useState<boolean>(false);
+  const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
@@ -91,6 +97,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setBackgroundColor,
         fontColor,
         setFontColor,
+        dayBoxFontColor,
+        setDayBoxFontColor,
         containerColor,
         setContainerColor,
         headerImage,
@@ -99,6 +107,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsMonthlyView,
         printedA3,
         setPrintedA3,
+        useImageBasedColor,
+        setUseImageBasedColor,
       }}
     >
       {children}

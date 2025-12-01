@@ -21,6 +21,7 @@ const MonthlyPlanner: React.FC = () => {
     currentYear,
     backgroundColor,
     fontColor,
+    dayBoxFontColor,
     containerColor,
     printedA3,
   } = usePlannerContext();
@@ -101,7 +102,7 @@ const MonthlyPlanner: React.FC = () => {
               <div
                 key={index}
                 className="p-2 text-m  text-center"
-                style={{ color: fontColor }}
+                style={{ color: dayBoxFontColor }}
               >
                 {day}
               </div>
@@ -122,7 +123,9 @@ const MonthlyPlanner: React.FC = () => {
                   }}
                 >
                   <div className="flex justify-between">
-                    <span style={{ color: fontColor }}>{format(day, "d")}</span>
+                    <span style={{ color: dayBoxFontColor }}>
+                      {format(day, "d")}
+                    </span>
                   </div>
                   {/* Space for notes - empty in this version */}
                 </div>

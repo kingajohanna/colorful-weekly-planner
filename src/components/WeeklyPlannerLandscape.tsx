@@ -55,7 +55,8 @@ const calculateWeekNumber = (date: Date): number => {
   const days = Math.floor(
     (date.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)
   );
-  return Math.ceil((days + startDate.getDay() + 1) / 7);
+  const weekNumber = Math.ceil((days + startDate.getDay() + 1) / 7);
+  return weekNumber === 53 ? 1 : weekNumber;
 };
 
 const WeeklyPlanner: React.FC = () => {
@@ -64,6 +65,7 @@ const WeeklyPlanner: React.FC = () => {
     currentYear,
     backgroundColor,
     fontColor,
+    dayBoxFontColor,
     containerColor,
     printedA3,
   } = usePlannerContext();
@@ -103,7 +105,6 @@ const WeeklyPlanner: React.FC = () => {
         <Button
           variant="outline"
           className="print:hidden"
-          style={{ color: fontColor }}
           onClick={() => setSelectedWeekIndex((prev) => Math.max(0, prev - 1))}
           disabled={selectedWeekIndex === 0}
         >
@@ -118,7 +119,6 @@ const WeeklyPlanner: React.FC = () => {
         <Button
           variant="outline"
           className="print:hidden"
-          style={{ color: fontColor }}
           onClick={() =>
             setSelectedWeekIndex((prev) =>
               Math.min(weeksInMonth.length - 1, prev + 1)
@@ -168,15 +168,18 @@ const WeeklyPlanner: React.FC = () => {
                 >
                   <span
                     className="text-m font-bold"
-                    style={{ color: fontColor }}
+                    style={{ color: dayBoxFontColor }}
                   >
                     {weekdayTranslations[dayName]}
                   </span>
                   <div
                     className="border w-6 h-6 flex items-center justify-center rounded"
-                    style={{ borderColor: fontColor }}
+                    style={{ borderColor: dayBoxFontColor }}
                   >
-                    <span className="text-sm" style={{ color: fontColor }}>
+                    <span
+                      className="text-sm"
+                      style={{ color: dayBoxFontColor }}
+                    >
                       {dayNumber}
                     </span>
                   </div>
@@ -189,7 +192,10 @@ const WeeklyPlanner: React.FC = () => {
             style={{ backgroundColor: containerColor }}
           >
             <div className="p-2 border-b border-gray-200">
-              <span className="text-m font-bold " style={{ color: fontColor }}>
+              <span
+                className="text-m font-bold "
+                style={{ color: dayBoxFontColor }}
+              >
                 JEGYZETEK:
               </span>
             </div>

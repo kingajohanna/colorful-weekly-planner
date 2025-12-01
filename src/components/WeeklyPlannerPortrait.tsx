@@ -63,6 +63,7 @@ const WeeklyPlanner: React.FC = () => {
     currentYear,
     backgroundColor,
     fontColor,
+    dayBoxFontColor,
     containerColor,
     printedA3,
   } = usePlannerContext();
@@ -163,15 +164,18 @@ const WeeklyPlanner: React.FC = () => {
                 <div className="flex justify-between items-center p-2 ">
                   <span
                     className="text-m font-bold"
-                    style={{ color: fontColor }}
+                    style={{ color: dayBoxFontColor }}
                   >
                     {weekdayTranslations[dayName]}
                   </span>
                   <div
                     className="border w-6 h-6 flex items-center justify-center rounded"
-                    style={{ borderColor: fontColor }}
+                    style={{ borderColor: dayBoxFontColor }}
                   >
-                    <span className="text-sm" style={{ color: fontColor }}>
+                    <span
+                      className="text-sm"
+                      style={{ color: dayBoxFontColor }}
+                    >
                       {dayNumber}
                     </span>
                   </div>
@@ -184,7 +188,10 @@ const WeeklyPlanner: React.FC = () => {
             style={{ backgroundColor: containerColor }}
           >
             <div className="p-2 ">
-              <span className="text-m font-bold " style={{ color: fontColor }}>
+              <span
+                className="text-m font-bold "
+                style={{ color: dayBoxFontColor }}
+              >
                 JEGYZETEK:
               </span>
             </div>
