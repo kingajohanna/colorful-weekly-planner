@@ -12,6 +12,7 @@ import {
 } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { ImageCropping } from "./ImageCropping";
+import { calculateWeekNumber } from "@/lib/week";
 
 const weekdays = [
   "Monday",
@@ -47,15 +48,6 @@ const monthTranslations = [
   "NOVEMBER",
   "DECEMBER",
 ];
-
-// Function to get the week number - using our own implementation instead of conflicting with date-fns
-const calculateWeekNumber = (date: Date): number => {
-  const startDate = new Date(date.getFullYear(), 0, 1);
-  const days = Math.floor(
-    (date.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000)
-  );
-  return Math.ceil((days + startDate.getDay() + 1) / 7);
-};
 
 const WeeklyPlanner: React.FC = () => {
   const {

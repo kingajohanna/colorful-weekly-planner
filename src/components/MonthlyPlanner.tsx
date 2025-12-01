@@ -8,11 +8,8 @@ import {
   startOfWeek,
   endOfWeek,
   isSameMonth,
-  addDays,
-  set,
 } from "date-fns";
-import Cropper, { Area, Point } from "react-easy-crop";
-import { getCroppedImg } from "@/lib/utils";
+
 import { ImageCropping } from "./ImageCropping";
 
 const MonthlyPlanner: React.FC = () => {

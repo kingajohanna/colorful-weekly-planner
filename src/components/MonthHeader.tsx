@@ -2,7 +2,6 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { format } from "date-fns";
 
 const monthTranslations = [
   "JANUÁR",

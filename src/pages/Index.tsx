@@ -38,6 +38,7 @@ const PlannerApp = () => {
       @media print {
         body {
           background-color: white !important;
+          transform: rotate(180deg) !important; /* Rotate the body to print upside down, bigger space over the image */
         }
         .max-w-6xl {
           max-width: 100% !important;
