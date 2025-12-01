@@ -55,6 +55,15 @@ const PlannerApp = () => {
         .print\\:min-h-\\[100px\\] {
           min-height: 100px !important;
         }
+        /* Hide MonthHeader in print */
+        .month-header {
+          display: none !important;
+        }
+        /* Prevent page breaks in monthly planner */
+        .monthly-planner-wrapper {
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
       }
     `;
     document.head.appendChild(style);

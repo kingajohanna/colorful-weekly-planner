@@ -25,7 +25,7 @@ const MonthHeader: React.FC = () => {
 
   return (
     <div
-      className={`flex items-center justify-between px-4 py-2 print:justify-center`}
+      className={`flex items-center justify-between px-4 py-2 print:justify-center month-header print:hidden`}
       style={{ backgroundColor }}
     >
       <Button
