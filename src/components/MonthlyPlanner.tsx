@@ -21,6 +21,7 @@ const MonthlyPlanner: React.FC = () => {
     dayBoxFontColor,
     containerColor,
     printedA3,
+    customFont,
   } = usePlannerContext();
 
   // Get the current month's start and end dates
@@ -77,12 +78,17 @@ const MonthlyPlanner: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col" style={{ backgroundColor }}>
+    <div
+      className={`flex flex-col ${customFont ? "planner-font" : ""}`}
+      style={{ backgroundColor }}
+    >
       {/* Header image display */}
       <ImageCropping aspect={printedA3 ? 4 / 3 : 16 / 9} />
       <div className="p-4">
         <div
-          className="text-center text-4xl font-bold mb-2"
+          className={`text-center text-xl font-bold mb-4 ${
+            customFont ? "planner-font" : ""
+          }`}
           style={{ color: fontColor }}
         >
           {monthNames[currentMonth]} {currentYear}
@@ -98,8 +104,10 @@ const MonthlyPlanner: React.FC = () => {
             {weekdays.map((day, index) => (
               <div
                 key={index}
-                className="p-2 text-m  text-center"
-                style={{ color: dayBoxFontColor }}
+                className={`p-2 text-center ${
+                  customFont ? "planner-font" : ""
+                }`}
+                style={{ color: dayBoxFontColor, fontSize: "12%" }}
               >
                 {day}
               </div>
@@ -120,7 +128,10 @@ const MonthlyPlanner: React.FC = () => {
                   }}
                 >
                   <div className="flex justify-between">
-                    <span style={{ color: dayBoxFontColor }}>
+                    <span
+                      className={customFont ? "planner-font" : ""}
+                      style={{ color: dayBoxFontColor }}
+                    >
                       {format(day, "d")}
                     </span>
                   </div>

@@ -6,7 +6,13 @@ import MonthlyPlanner from "@/components/MonthlyPlanner";
 import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Image, Printer, CalendarDays, CalendarMinus } from "lucide-react";
+import {
+  Image,
+  Printer,
+  CalendarDays,
+  CalendarMinus,
+  Type,
+} from "lucide-react";
 import { extractDominantColor, getContrastingTextColor } from "@/lib/utils";
 
 const PlannerApp = () => {
@@ -27,9 +33,50 @@ const PlannerApp = () => {
     setPrintedA3,
     useImageBasedColor,
     setUseImageBasedColor,
+    customFont,
+    setCustomFont,
+    customFontName,
+    setCustomFontName,
   } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fontInputRef = useRef<HTMLInputElement>(null);
+
+  // Add custom font @font-face rule
+  useEffect(() => {
+    if (customFont) {
+      const styleId = "custom-font-style";
+      let styleElement = document.getElementById(styleId) as HTMLStyleElement;
+
+      if (!styleElement) {
+        styleElement = document.createElement("style");
+        styleElement.id = styleId;
+        document.head.appendChild(styleElement);
+      }
+
+      styleElement.textContent = `
+        @font-face {
+          font-family: '${customFontName || "Custom Font"}';
+          src: url('${customFont}') format('woff2'),
+               url('${customFont}') format('woff'),
+               url('${customFont}') format('truetype'),
+               url('${customFont}') format('opentype');
+        }
+        .planner-font {
+          font-family: '${
+            customFontName || "Custom Font"
+          }', sans-serif !important;
+        }
+      `;
+
+      return () => {
+        const element = document.getElementById(styleId);
+        if (element) {
+          document.head.removeChild(element);
+        }
+      };
+    }
+  }, [customFont, customFontName]);
 
   // Add print styles when component mounts
   useEffect(() => {
@@ -127,6 +174,37 @@ const PlannerApp = () => {
     }
   };
 
+  const handleFontUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Check if it's a font file
+      const validFontExtensions = [".woff", ".woff2", ".ttf", ".otf", ".eot"];
+      const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
+
+      if (!validFontExtensions.includes(fileExtension)) {
+        alert("Please upload a valid font file (.woff, .woff2, .ttf, .otf)");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const fontDataUrl = reader.result as string;
+        setCustomFont(fontDataUrl);
+        // Extract font name from filename (remove extension)
+        const fontName = file.name
+          .replace(/\.[^/.]+$/, "")
+          .replace(/[-_]/g, " ");
+        setCustomFontName(fontName);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveFont = () => {
+    setCustomFont(null);
+    setCustomFontName("Custom Font");
+  };
+
   // Handle toggle change for image-based color
   const handleImageBasedColorToggle = async (checked: boolean) => {
     setUseImageBasedColor(checked);
@@ -222,7 +300,11 @@ const PlannerApp = () => {
               isPortrait,
               setIsPortrait
             )}
-          {renderSwitch("A3 Print", printedA3, setPrintedA3)}
+          {renderSwitch(
+            printedA3 ? "A3 Print" : "A4 Print",
+            printedA3,
+            setPrintedA3
+          )}
         </div>
 
         {renderSwitch(
@@ -252,7 +334,7 @@ const PlannerApp = () => {
           setContainerColor
         )}
 
-        <div className="flex items-center pl-4">
+        <div className="flex items-center pl-4 gap-2">
           <input
             type="file"
             ref={fileInputRef}
@@ -268,6 +350,33 @@ const PlannerApp = () => {
             <Image className="h-4 w-4" />
             Add Header Image
           </Button>
+
+          <input
+            type="file"
+            ref={fontInputRef}
+            className="hidden"
+            accept=".woff,.woff2,.ttf,.otf"
+            onChange={handleFontUpload}
+          />
+          {customFont ? (
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={handleRemoveFont}
+            >
+              <Type className="h-4 w-4" />
+              Remove Font
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={() => fontInputRef.current?.click()}
+            >
+              <Type className="h-4 w-4" />
+              Upload Font
+            </Button>
+          )}
         </div>
 
         <Button variant="outline" className="gap-2" onClick={handlePrint}>

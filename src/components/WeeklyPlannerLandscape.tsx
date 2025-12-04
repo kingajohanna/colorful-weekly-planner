@@ -59,6 +59,7 @@ const WeeklyPlanner: React.FC = () => {
     dayBoxFontColor,
     containerColor,
     printedA3,
+    customFont,
   } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -90,7 +91,10 @@ const WeeklyPlanner: React.FC = () => {
   }, [selectedWeekIndex]);
 
   return (
-    <div className={`flex flex-col`} style={{ backgroundColor }}>
+    <div
+      className={`flex flex-col ${customFont ? "planner-font" : ""}`}
+      style={{ backgroundColor }}
+    >
       {/* Week selector */}
       <div className="flex justify-between p-4 print:hidden">
         <Button
@@ -131,10 +135,16 @@ const WeeklyPlanner: React.FC = () => {
           className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
           style={{ backgroundColor, color: fontColor }}
         >
-          <div className="text-2xl font-bold tracking-tighter ">
+          <div
+            className={`text-2xl font-bold tracking-tighter ${
+              customFont ? "planner-font" : ""
+            }`}
+          >
             {monthTranslations[currentMonth]} {currentYear}
           </div>
-          <div className="text-xl mt-2">{weekNumber}. HÉT</div>
+          <div className={`text-xl mt-2 ${customFont ? "planner-font" : ""}`}>
+            {weekNumber}. HÉT
+          </div>
         </div>
 
         <div className="grid grid-cols-4 gap-2 p-4">
@@ -158,7 +168,9 @@ const WeeklyPlanner: React.FC = () => {
                   }`}
                 >
                   <span
-                    className="text-m font-bold"
+                    className={`text-m font-bold ${
+                      customFont ? "planner-font" : ""
+                    }`}
                     style={{ color: dayBoxFontColor }}
                   >
                     {weekdayTranslations[dayName]}
@@ -168,7 +180,7 @@ const WeeklyPlanner: React.FC = () => {
                     style={{ borderColor: dayBoxFontColor }}
                   >
                     <span
-                      className="text-sm"
+                      className={`text-sm ${customFont ? "planner-font" : ""}`}
                       style={{ color: dayBoxFontColor }}
                     >
                       {dayNumber}
@@ -184,7 +196,9 @@ const WeeklyPlanner: React.FC = () => {
           >
             <div className="p-2 border-b border-gray-200">
               <span
-                className="text-m font-bold "
+                className={`text-m font-bold ${
+                  customFont ? "planner-font" : ""
+                }`}
                 style={{ color: dayBoxFontColor }}
               >
                 JEGYZETEK:

@@ -21,6 +21,10 @@ interface PlannerContextType {
   setPrintedA3?: (isPrinted: boolean) => void;
   useImageBasedColor?: boolean;
   setUseImageBasedColor?: (use: boolean) => void;
+  customFont?: string | null;
+  setCustomFont?: (font: string | null) => void;
+  customFontName?: string;
+  setCustomFontName?: (name: string) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -64,6 +68,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isMonthlyView, setIsMonthlyView] = useState<boolean>(false);
   const [printedA3, setPrintedA3] = useState<boolean>(false);
   const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
+  const [customFont, setCustomFont] = useState<string | null>(null);
+  const [customFontName, setCustomFontName] = useState<string>("Custom Font");
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
@@ -109,6 +115,10 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setPrintedA3,
         useImageBasedColor,
         setUseImageBasedColor,
+        customFont,
+        setCustomFont,
+        customFontName,
+        setCustomFontName,
       }}
     >
       {children}
