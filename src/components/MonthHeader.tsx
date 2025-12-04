@@ -33,16 +33,12 @@ const MonthHeader: React.FC = () => {
   } = usePlannerContext();
 
   return (
-    <>
+    <div className="border-b border-gray-200 pb-4 month-header print:hidden">
       <div
-        className={`flex items-center justify-between px-4 py-2 print:justify-center month-header print:hidden`}
+        className={`flex items-center justify-between px-4 py-2 print:justify-center`}
         style={{ backgroundColor }}
       >
-        <Button
-          variant="outline"
-          className=" print:hidden"
-          onClick={() => setMonth(currentMonth - 1)}
-        >
+        <Button variant="outline" onClick={() => setMonth(currentMonth - 1)}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
 
@@ -53,11 +49,7 @@ const MonthHeader: React.FC = () => {
           {monthTranslations[currentMonth]} {currentYear}
         </div>
 
-        <Button
-          variant="outline"
-          className=" print:hidden"
-          onClick={() => setMonth(currentMonth + 1)}
-        >
+        <Button variant="outline" onClick={() => setMonth(currentMonth + 1)}>
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
@@ -67,7 +59,6 @@ const MonthHeader: React.FC = () => {
           <Button
             variant="outline"
             className="print:hidden"
-            style={{ color: fontColor }}
             onClick={() =>
               setSelectedWeekIndex?.(Math.max(0, selectedWeekIndex - 1))
             }
@@ -83,8 +74,6 @@ const MonthHeader: React.FC = () => {
           </span>
           <Button
             variant="outline"
-            className="print:hidden"
-            style={{ color: fontColor }}
             onClick={() =>
               setSelectedWeekIndex?.(
                 Math.min(weeksInMonth?.length - 1, selectedWeekIndex + 1)
@@ -96,7 +85,7 @@ const MonthHeader: React.FC = () => {
           </Button>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
-  const { headerImage } = usePlannerContext();
+  const { headerImage, backgroundColor } = usePlannerContext();
 
   const [cropToggle, setCropToggle] = useState(false);
   const [croppedImage, setCroppedImage] = useState<string | null>(headerImage);
@@ -31,10 +31,12 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
     }
   };
 
+  const coloredBackground = backgroundColor !== "#FFFFFF";
+
   return (
     <>
       {headerImage && (
-        <div className="mr-4 ml-4">
+        <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
           {cropToggle ? (
             <div style={{ position: "relative", height: "500px" }}>
               <Cropper

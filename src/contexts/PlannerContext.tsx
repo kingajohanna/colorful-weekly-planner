@@ -51,21 +51,6 @@ interface PlannerContextType {
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
 
-const defaultMonthColor = [
-  " #b8e3f5",
-  "#f7c4c4",
-  "#c2e6c8",
-  "#f9e2ae",
-  "#d4c2f0",
-  "#f9c6de",
-  "#ffcc99",
-  "#c2e3da",
-  "#e0c9a6",
-  "#f9d199",
-  "#c9d1e2",
-  "#d9eecc",
-];
-
 export const usePlannerContext = () => {
   const context = useContext(PlannerContext);
   if (context === undefined) {
@@ -80,9 +65,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [backgroundColor, setBackgroundColor] = useState<string>(
-    defaultMonthColor[currentMonth]
-  );
+  const [backgroundColor, setBackgroundColor] = useState<string>("#FFFFFF");
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
   const [dayBoxFontColor, setDayBoxFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
@@ -92,18 +75,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
   const [customFont, setCustomFont] = useState<string | null>(null);
   const [customFontName, setCustomFontName] = useState<string>("Custom Font");
-  const [twoPagePrint, setTwoPagePrint] = useState<boolean>(false);
   const [isVertical, setIsVertical] = useState<boolean>(false);
 
   const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
   const [weeksInMonth, setWeeksInMonth] = useState<Date[]>([]);
   const [weekNumber, setWeekNumber] = useState<number>(0);
   const [daysInSelectedWeek, setDaysInSelectedWeek] = useState<Date[]>([]);
-
-  useEffect(() => {
-    const monthColor = defaultMonthColor[currentMonth];
-    setBackgroundColor(monthColor);
-  }, [currentMonth]);
 
   // Calculate weeks in month and update week number when month/year changes
   useEffect(() => {

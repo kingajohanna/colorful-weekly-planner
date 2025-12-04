@@ -61,9 +61,6 @@ const PlannerApp = () => {
       @media print {
         body {
           background-color: white !important;
-          transform: ${
-            isVertical && !printedA3 ? "none" : "rotate(180deg)"
-          } !important; /* Rotate the body to print upside down, bigger space over the image */
         }
         .max-w-6xl {
           max-width: 100% !important;
@@ -85,6 +82,10 @@ const PlannerApp = () => {
         .month-header {
           display: none !important;
         }
+        /* Hide PlannerSelectors in print */
+        .planner-selectors {
+          display: none !important;
+        }
         /* Prevent page breaks in monthly planner */
         .monthly-planner-wrapper {
           page-break-inside: avoid !important;
@@ -99,7 +100,14 @@ const PlannerApp = () => {
   }, []);
 
   return (
-    <div className={`min-h-screen`} style={{ backgroundColor }}>
+    <div
+      className={`min-h-screen`}
+      style={
+        backgroundColor !== "#FFFFFF"
+          ? { backgroundColor, padding: "10px" }
+          : {}
+      }
+    >
       <PlannerSelectors />
       <MonthHeader />
       <ImageCropping aspect={getImageAspectRatio(printedA3, isVertical)} />

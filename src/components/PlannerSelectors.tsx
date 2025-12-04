@@ -200,7 +200,7 @@ const PlannerSelectors: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center gap-4 print:hidden flex-wrap flex-col">
+    <div className="flex items-center gap-4 print:hidden flex-wrap flex-col planner-selectors">
       <div className="flex items-center gap-6 p-4">
         {renderSwitch(
           isMonthlyView ? "Monthly View" : "Weekly View",
@@ -219,9 +219,21 @@ const PlannerSelectors: React.FC = () => {
           printedA3,
           setPrintedA3
         )}
+
+        {renderColorPicker("Font Color", fontColor, setFontColor)}
+
+        {renderColorPicker(
+          "Day Box Font Color",
+          dayBoxFontColor,
+          setDayBoxFontColor
+        )}
       </div>
 
       <div className="flex items-center gap-2">
+        <span className="text-sm text-gray-500 w-[300px]">
+          be careful with background colors, because print may not be as
+          expected
+        </span>
         {renderSwitch(
           "Use Image Color",
           useImageBasedColor || false,
@@ -233,17 +245,8 @@ const PlannerSelectors: React.FC = () => {
           setBackgroundColor,
           useImageBasedColor
         )}
-
-        {renderColorPicker("Font Color", fontColor, setFontColor)}
-
         {renderColorPicker(
-          "Day Box Font Color",
-          dayBoxFontColor,
-          setDayBoxFontColor
-        )}
-
-        {renderColorPicker(
-          "Container Color",
+          "Day Box Background Color",
           containerColor,
           setContainerColor
         )}
