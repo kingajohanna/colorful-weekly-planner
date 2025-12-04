@@ -60,7 +60,7 @@ const WeeklyHorizontalView: React.FC = () => {
                 key={index}
                 className="flex flex-col rounded-lg border border-gray-200 overflow-hidden "
                 style={{
-                  height: printedA3 ? 270 : 165,
+                  height: printedA3 ? 280 : 180,
                   backgroundColor: containerColor,
                 }}
               >
