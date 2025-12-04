@@ -28,8 +28,7 @@ const WeeklyVerticalView: React.FC = () => {
       style={{ backgroundColor }}
     >
       {/* Weekly planner grid */}
-      <div className=" rounded-lg pt-2 flex flex-col">
-        {/* Month sidebar */}
+      <div className="rounded-lgflex flex-col">
         <div
           className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
           style={{ backgroundColor, color: fontColor }}
@@ -60,7 +59,7 @@ const WeeklyVerticalView: React.FC = () => {
                 key={index}
                 className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
                 style={{
-                  height: printedA3 ? 145 : 220,
+                  height: printedA3 ? 145 : 225,
                   backgroundColor: containerColor,
                 }}
               >

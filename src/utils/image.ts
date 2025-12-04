@@ -1,7 +1,9 @@
 import { Area } from "react-easy-crop";
 
 export const getImageAspectRatio = (isA3: boolean, isVertical?: boolean) => {
-  if (isVertical) {
+  if (isA3) {
+    return 4 / 3;
+  } else if (isVertical) {
     return 2 / 3;
   } else {
     return 4 / 3;
