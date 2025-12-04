@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ImageCropping } from "./ImageCropping";
 import { calculateWeekNumber } from "@/lib/week";
+import { getImageAspectRatio } from "@/lib/imageUtils";
 
 const weekdays = [
   "Monday",
@@ -59,6 +60,7 @@ const WeeklyPlanner: React.FC = () => {
     containerColor,
     printedA3,
     customFont,
+    twoPagePrint,
   } = usePlannerContext();
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -127,7 +129,7 @@ const WeeklyPlanner: React.FC = () => {
       </div>
 
       {/* Header image display */}
-      <ImageCropping aspect={printedA3 ? 4 / 3 : 16 / 9} />
+      <ImageCropping aspect={getImageAspectRatio(printedA3, twoPagePrint)} />
 
       {/* Weekly planner grid */}
       <div className=" rounded-lg pt-2 flex flex-col">

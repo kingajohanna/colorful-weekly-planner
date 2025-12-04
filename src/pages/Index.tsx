@@ -37,6 +37,8 @@ const PlannerApp = () => {
     setCustomFont,
     customFontName,
     setCustomFontName,
+    twoPagePrint,
+    setTwoPagePrint,
   } = usePlannerContext();
   const [isPortrait, setIsPortrait] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -305,14 +307,18 @@ const PlannerApp = () => {
             printedA3,
             setPrintedA3
           )}
+          {!printedA3 &&
+            renderSwitch("Two-Page Print", twoPagePrint || false, (checked) =>
+              setTwoPagePrint?.(checked)
+            )}
+        </div>
+
+        <div className="flex items-center gap-2">
           {renderSwitch(
             "Use Image Color",
             useImageBasedColor || false,
             handleImageBasedColorToggle
           )}
-        </div>
-
-        <div className="flex items-center gap-2">
           {renderColorPicker(
             "Background Color",
             backgroundColor,
@@ -385,6 +391,7 @@ const PlannerApp = () => {
           Print {isMonthlyView ? "Month" : "Week"}
         </Button>
       </div>
+
       <MonthHeader />
       {isMonthlyView ? (
         <MonthlyPlanner />

@@ -11,6 +11,7 @@ import {
 } from "date-fns";
 
 import { ImageCropping } from "./ImageCropping";
+import { getImageAspectRatio } from "@/lib/imageUtils";
 
 const MonthlyPlanner: React.FC = () => {
   const {
@@ -22,6 +23,7 @@ const MonthlyPlanner: React.FC = () => {
     containerColor,
     printedA3,
     customFont,
+    twoPagePrint,
   } = usePlannerContext();
 
   // Get the current month's start and end dates
@@ -83,7 +85,7 @@ const MonthlyPlanner: React.FC = () => {
       style={{ backgroundColor }}
     >
       {/* Header image display */}
-      <ImageCropping aspect={printedA3 ? 4 / 3 : 16 / 9} />
+      <ImageCropping aspect={getImageAspectRatio(printedA3, twoPagePrint)} />
       <div className="p-4">
         <div
           className={`text-center text-xl font-bold mb-4 ${

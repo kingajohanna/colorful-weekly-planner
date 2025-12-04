@@ -25,6 +25,8 @@ interface PlannerContextType {
   setCustomFont?: (font: string | null) => void;
   customFontName?: string;
   setCustomFontName?: (name: string) => void;
+  twoPagePrint?: boolean;
+  setTwoPagePrint?: (enabled: boolean) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -70,6 +72,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
   const [customFont, setCustomFont] = useState<string | null>(null);
   const [customFontName, setCustomFontName] = useState<string>("Custom Font");
+  const [twoPagePrint, setTwoPagePrint] = useState<boolean>(false);
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
@@ -119,6 +122,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setCustomFont,
         customFontName,
         setCustomFontName,
+        twoPagePrint,
+        setTwoPagePrint,
       }}
     >
       {children}
