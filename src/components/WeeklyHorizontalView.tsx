@@ -24,6 +24,7 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
     backgroundColor,
     fontColor,
     dayBoxFontColor,
+    dayBoxBorderColor,
     containerColor,
     printedA3,
     customFont,
@@ -83,12 +84,14 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
                 style={{
                   height: printedA3 ? 280 : 180,
                   backgroundColor: containerColor,
+                  borderColor: dayBoxBorderColor,
                 }}
               >
                 <div
                   className={`flex justify-between items-center p-2 border-b border-gray-200  ${
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
+                  style={{ borderColor: dayBoxBorderColor }}
                 >
                   <span
                     className={`text-m font-bold ${
@@ -115,9 +118,15 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
           })}
           <div
             className="flex flex-col rounded-lg border border-gray-200 overflow-hidden"
-            style={{ backgroundColor: containerColor }}
+            style={{
+              backgroundColor: containerColor,
+              borderColor: dayBoxBorderColor,
+            }}
           >
-            <div className="p-2 border-b border-gray-200">
+            <div
+              className="p-2 border-b border-gray-200"
+              style={{ borderColor: dayBoxBorderColor }}
+            >
               <span
                 className={`text-m font-bold ${
                   customFont ? "planner-font" : ""

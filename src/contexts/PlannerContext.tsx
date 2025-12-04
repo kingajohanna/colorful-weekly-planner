@@ -57,6 +57,8 @@ interface PlannerContextType {
   setFontColor?: (color: string) => void;
   dayBoxFontColor?: string;
   setDayBoxFontColor?: (color: string) => void;
+  dayBoxBorderColor?: string;
+  setDayBoxBorderColor?: (color: string) => void;
   containerColor?: string;
   setContainerColor?: (color: string) => void;
   useImageBasedColor?: boolean;
@@ -125,6 +127,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [weeksInMonth, setWeeksInMonth] = useState<Date[]>([]);
   const [weekNumber, setWeekNumber] = useState<number>(0);
   const [daysInSelectedWeek, setDaysInSelectedWeek] = useState<Date[]>([]);
+  const [dayBoxBorderColor, setDayBoxBorderColor] = useState<string>("#E5E7EB");
 
   // Calculate weeks in month and update week number when month/year changes
   useEffect(() => {
@@ -311,6 +314,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setFontColor,
         dayBoxFontColor,
         setDayBoxFontColor,
+        dayBoxBorderColor,
+        setDayBoxBorderColor,
         containerColor,
         setContainerColor,
         useImageBasedColor,

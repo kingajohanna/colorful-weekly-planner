@@ -24,6 +24,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     backgroundColor,
     fontColor,
     dayBoxFontColor,
+    dayBoxBorderColor,
     containerColor,
     printedA3,
     customFont,
@@ -93,6 +94,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                 style={{
                   height: printedA3 ? 145 : 225,
                   backgroundColor: containerColor,
+                  borderColor: dayBoxBorderColor,
                 }}
               >
                 <div className="flex justify-between items-center p-2 ">
@@ -121,7 +123,10 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
           })}
           <div
             className="flex flex-col rounded-lg border border-gray-200 overflow-hidden"
-            style={{ backgroundColor: containerColor }}
+            style={{
+              backgroundColor: containerColor,
+              borderColor: dayBoxBorderColor,
+            }}
           >
             <div className="p-2 ">
               <span

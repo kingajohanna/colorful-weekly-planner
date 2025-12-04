@@ -24,6 +24,8 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
     setFontColor,
     dayBoxFontColor,
     setDayBoxFontColor,
+    dayBoxBorderColor,
+    setDayBoxBorderColor,
     containerColor,
     setContainerColor,
     headerImage,
@@ -248,6 +250,11 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
           dayBoxFontColor,
           setDayBoxFontColor
         )}
+        {renderColorPicker(
+          "Day Box Border Color",
+          dayBoxBorderColor || "#E5E7EB",
+          setDayBoxBorderColor || (() => {})
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -281,22 +288,25 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
           accept="image/*"
           onChange={handleImageUpload}
         />
-        <Button
-          variant="outline"
-          className="gap-2"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Image className="h-4 w-4" />
-          Add Header Image
-        </Button>
-
-        <input
-          type="file"
-          ref={fontInputRef}
-          className="hidden"
-          accept=".woff,.woff2,.ttf,.otf"
-          onChange={handleFontUpload}
-        />
+        {!showAllPages && (
+          <>
+            <Button
+              variant="outline"
+              className="gap-2"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Image className="h-4 w-4" />
+              Add Header Image
+            </Button>
+            <input
+              type="file"
+              ref={fontInputRef}
+              className="hidden"
+              accept=".woff,.woff2,.ttf,.otf"
+              onChange={handleFontUpload}
+            />
+          </>
+        )}
         {customFont ? (
           <Button
             variant="outline"
@@ -316,12 +326,11 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
             Upload Font
           </Button>
         )}
+        <Button variant="outline" className="gap-2" onClick={handlePrint}>
+          <Printer className="h-4 w-4" />
+          Print
+        </Button>
       </div>
-
-      <Button variant="outline" className="gap-2" onClick={handlePrint}>
-        <Printer className="h-4 w-4" />
-        Print
-      </Button>
     </div>
   );
 };

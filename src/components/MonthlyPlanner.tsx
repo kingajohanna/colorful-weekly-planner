@@ -28,6 +28,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
     backgroundColor,
     fontColor,
     dayBoxFontColor,
+    dayBoxBorderColor,
     containerColor,
     printedA3,
     customFont,
@@ -82,7 +83,10 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
         {/* Monthly calendar grid */}
         <div
           className="rounded-lg overflow-hidden border border-gray-200"
-          style={{ backgroundColor: containerColor }}
+          style={{
+            backgroundColor: containerColor,
+            borderColor: dayBoxBorderColor,
+          }}
         >
           {/* Weekday headers */}
           <div className="grid grid-cols-7 ">
@@ -110,6 +114,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                   }`}
                   style={{
                     height: (printedA3 ? 600 : 402) / weeks.length,
+                    borderColor: dayBoxBorderColor,
                   }}
                 >
                   <div className="flex justify-between">
