@@ -1,12 +1,11 @@
 import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { format, startOfMonth, isSameMonth } from "date-fns";
+import { format } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 
 const WeeklyVerticalView: React.FC = () => {
   const {
     currentMonth,
-    currentYear,
     backgroundColor,
     fontColor,
     dayBoxFontColor,
@@ -18,12 +17,9 @@ const WeeklyVerticalView: React.FC = () => {
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
-  // Get the current month's start date for isSameMonth check
-  const monthStart = startOfMonth(new Date(currentYear, currentMonth));
-
   // Initialize textarea refs for the current week
   useEffect(() => {
-    textareaRefs.current = textareaRefs.current.slice(0, weekdays.length);
+    textareaRefs.current = textareaRefs.current.slice(0, monthNames.length);
   }, [daysInSelectedWeek]);
 
   return (
@@ -39,18 +35,22 @@ const WeeklyVerticalView: React.FC = () => {
           style={{ backgroundColor, color: fontColor }}
         >
           <div
-            className={`text-2xl font-bold tracking-tighter ${
+            className={`${
+              printedA3 ? "text-2xl" : "text-3xl"
+            } font-bold tracking-tighter ${customFont ? "planner-font" : ""}`}
+          >
+            {monthNames[currentMonth]}
+          </div>
+          <div
+            className={`${printedA3 ? "text-xl" : "text-2xl"}mt-2 ${
               customFont ? "planner-font" : ""
             }`}
           >
-            {monthNames[currentMonth]} {currentYear}
-          </div>
-          <div className={`text-xl mt-2 ${customFont ? "planner-font" : ""}`}>
             {weekNumber || 0}. HÉT
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 p-4">
+        <div className="grid grid-rows-4 gap-2 p-4 grid-flow-col">
           {/* Days of the week */}
           {(daysInSelectedWeek || []).map((day, index) => {
             const dayNumber = format(day, "d");
@@ -58,17 +58,13 @@ const WeeklyVerticalView: React.FC = () => {
             return (
               <div
                 key={index}
-                className="flex flex-col rounded-lg border border-gray-200 overflow-hidden "
+                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
                 style={{
-                  height: printedA3 ? 270 : 165,
+                  height: printedA3 ? 145 : 220,
                   backgroundColor: containerColor,
                 }}
               >
-                <div
-                  className={`flex justify-between items-center p-2 border-b border-gray-200  ${
-                    !isSameMonth(day, monthStart) ? "opacity-50" : ""
-                  }`}
-                >
+                <div className="flex justify-between items-center p-2 ">
                   <span
                     className={`text-m font-bold ${
                       customFont ? "planner-font" : ""
@@ -96,7 +92,7 @@ const WeeklyVerticalView: React.FC = () => {
             className="flex flex-col rounded-lg border border-gray-200 overflow-hidden"
             style={{ backgroundColor: containerColor }}
           >
-            <div className="p-2 border-b border-gray-200">
+            <div className="p-2 ">
               <span
                 className={`text-m font-bold ${
                   customFont ? "planner-font" : ""

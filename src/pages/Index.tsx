@@ -1,7 +1,7 @@
 import { usePlannerContext, PlannerProvider } from "@/contexts/PlannerContext";
 import MonthHeader from "@/components/MonthHeader";
-import WeeklyHorizontalView from "@/components/WeeklyHorizontalView";
 import WeeklyVerticalView from "@/components/WeeklyVerticalView";
+import WeeklyHorizontalView from "@/components/WeeklyHorizontalView";
 import MonthlyPlanner from "@/components/MonthlyPlanner";
 import PlannerSelectors from "@/components/PlannerSelectors";
 import { ImageCropping } from "@/components/ImageCropping";
@@ -106,9 +106,9 @@ const PlannerApp = () => {
       {isMonthlyView ? (
         <MonthlyPlanner />
       ) : isVertical ? (
-        <WeeklyHorizontalView />
-      ) : (
         <WeeklyVerticalView />
+      ) : (
+        <WeeklyHorizontalView />
       )}
     </div>
   );
