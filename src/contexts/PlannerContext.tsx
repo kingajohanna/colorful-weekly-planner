@@ -14,30 +14,6 @@ interface PlannerContextType {
   currentYear: number;
   setMonth: (month: number) => void;
   setYear: (year: number) => void;
-  setBackgroundColor: (color: string) => void;
-  backgroundColor: string;
-  fontColor?: string;
-  setFontColor?: (color: string) => void;
-  dayBoxFontColor?: string;
-  setDayBoxFontColor?: (color: string) => void;
-  containerColor?: string;
-  setContainerColor?: (color: string) => void;
-  headerImage?: string | null;
-  setHeaderImage?: (image: string | null) => void;
-  isMonthlyView: boolean;
-  setIsMonthlyView: (isMonthly: boolean) => void;
-  printedA3?: boolean;
-  setPrintedA3?: (isPrinted: boolean) => void;
-  useImageBasedColor?: boolean;
-  setUseImageBasedColor?: (use: boolean) => void;
-  customFont?: string | null;
-  setCustomFont?: (font: string | null) => void;
-  customFontName?: string;
-  setCustomFontName?: (name: string) => void;
-  twoPagePrint?: boolean;
-  setTwoPagePrint?: (enabled: boolean) => void;
-  isVertical?: boolean;
-  setIsVertical?: (isVertical: boolean) => void;
   selectedWeekIndex?: number;
   setSelectedWeekIndex?: (index: number) => void;
   weeksInMonth?: Date[];
@@ -46,6 +22,31 @@ interface PlannerContextType {
   setWeekNumber?: (number: number) => void;
   daysInSelectedWeek?: Date[];
   setDaysInSelectedWeek?: (days: Date[]) => void;
+
+  isMonthlyView: boolean;
+  setIsMonthlyView: (isMonthly: boolean) => void;
+  printedA3?: boolean;
+  setPrintedA3?: (isPrinted: boolean) => void;
+  isVertical?: boolean;
+  setIsVertical?: (isVertical: boolean) => void;
+
+  headerImage?: string | null;
+  setHeaderImage?: (image: string | null) => void;
+
+  setBackgroundColor: (color: string) => void;
+  backgroundColor: string;
+  fontColor?: string;
+  setFontColor?: (color: string) => void;
+  dayBoxFontColor?: string;
+  setDayBoxFontColor?: (color: string) => void;
+  containerColor?: string;
+  setContainerColor?: (color: string) => void;
+  useImageBasedColor?: boolean;
+  setUseImageBasedColor?: (use: boolean) => void;
+  customFont?: string | null;
+  setCustomFont?: (font: string | null) => void;
+  customFontName?: string;
+  setCustomFontName?: (name: string) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -165,31 +166,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         currentYear,
         setMonth,
         setYear,
-        backgroundColor,
-        setBackgroundColor,
-        fontColor,
-        setFontColor,
-        dayBoxFontColor,
-        setDayBoxFontColor,
-        containerColor,
-        setContainerColor,
-        headerImage,
-        setHeaderImage,
-        isMonthlyView,
-        setIsMonthlyView,
-        printedA3,
-        setPrintedA3,
-        useImageBasedColor,
-        setUseImageBasedColor,
-        customFont,
-        setCustomFont,
-        customFontName,
-        setCustomFontName,
-        twoPagePrint,
-        setTwoPagePrint,
-        isVertical,
-        setIsVertical,
-
         selectedWeekIndex,
         setSelectedWeekIndex,
         weeksInMonth,
@@ -198,6 +174,31 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setWeekNumber,
         daysInSelectedWeek,
         setDaysInSelectedWeek,
+
+        isMonthlyView,
+        setIsMonthlyView,
+        printedA3,
+        setPrintedA3,
+        isVertical,
+        setIsVertical,
+
+        headerImage,
+        setHeaderImage,
+
+        backgroundColor,
+        setBackgroundColor,
+        fontColor,
+        setFontColor,
+        dayBoxFontColor,
+        setDayBoxFontColor,
+        containerColor,
+        setContainerColor,
+        useImageBasedColor,
+        setUseImageBasedColor,
+        customFont,
+        setCustomFont,
+        customFontName,
+        setCustomFontName,
       }}
     >
       {children}

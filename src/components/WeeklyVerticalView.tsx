@@ -58,7 +58,7 @@ const WeeklyVerticalView: React.FC = () => {
             return (
               <div
                 key={index}
-                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden "
+                className="flex flex-col rounded-lg border border-gray-200 overflow-hidden "
                 style={{
                   height: printedA3 ? 270 : 165,
                   backgroundColor: containerColor,

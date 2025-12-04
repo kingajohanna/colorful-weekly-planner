@@ -21,7 +21,6 @@ const MonthlyPlanner: React.FC = () => {
     containerColor,
     printedA3,
     customFont,
-    twoPagePrint,
   } = usePlannerContext();
 
   // Get the current month's start and end dates

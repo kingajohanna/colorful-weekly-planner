@@ -10,8 +10,6 @@ type Props = {
 export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
   const { headerImage } = usePlannerContext();
 
-  console.log(aspect);
-
   const [cropToggle, setCropToggle] = useState(false);
   const [croppedImage, setCroppedImage] = useState<string | null>(headerImage);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });

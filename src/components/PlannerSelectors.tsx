@@ -28,10 +28,7 @@ const PlannerSelectors: React.FC = () => {
     setUseImageBasedColor,
     customFont,
     setCustomFont,
-    customFontName,
     setCustomFontName,
-    twoPagePrint,
-    setTwoPagePrint,
     isVertical,
     setIsVertical,
   } = usePlannerContext();
@@ -222,10 +219,6 @@ const PlannerSelectors: React.FC = () => {
           printedA3,
           setPrintedA3
         )}
-        {!printedA3 &&
-          renderSwitch("Two-Page Print", twoPagePrint || false, (checked) =>
-            setTwoPagePrint?.(checked)
-          )}
       </div>
 
       <div className="flex items-center gap-2">

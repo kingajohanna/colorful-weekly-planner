@@ -16,7 +16,6 @@ const PlannerApp = () => {
     isMonthlyView,
     isVertical,
     printedA3,
-    twoPagePrint,
   } = usePlannerContext();
 
   // Add custom font @font-face rule
@@ -62,7 +61,9 @@ const PlannerApp = () => {
       @media print {
         body {
           background-color: white !important;
-          transform: rotate(180deg) !important; /* Rotate the body to print upside down, bigger space over the image */
+          transform: ${
+            isVertical && !printedA3 ? "none" : "rotate(180deg)"
+          } !important; /* Rotate the body to print upside down, bigger space over the image */
         }
         .max-w-6xl {
           max-width: 100% !important;
@@ -101,7 +102,7 @@ const PlannerApp = () => {
     <div className={`min-h-screen`} style={{ backgroundColor }}>
       <PlannerSelectors />
       <MonthHeader />
-      <ImageCropping aspect={getImageAspectRatio(printedA3, twoPagePrint)} />
+      <ImageCropping aspect={getImageAspectRatio(printedA3, isVertical)} />
       {isMonthlyView ? (
         <MonthlyPlanner />
       ) : isVertical ? (
