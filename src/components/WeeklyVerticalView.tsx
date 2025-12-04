@@ -1,11 +1,26 @@
 import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { format } from "date-fns";
+import { format, isSameMonth, startOfMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 
-const WeeklyVerticalView: React.FC = () => {
+type WeeklyVerticalViewProps = {
+  daysOverride?: Date[];
+  weekNumberOverride?: number;
+  monthIndexOverride?: number;
+  yearOverride?: number;
+  hideHeader?: boolean;
+};
+
+const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
+  daysOverride,
+  weekNumberOverride,
+  monthIndexOverride,
+  yearOverride,
+  hideHeader,
+}) => {
   const {
     currentMonth,
+    currentYear,
     backgroundColor,
     fontColor,
     dayBoxFontColor,
@@ -16,6 +31,18 @@ const WeeklyVerticalView: React.FC = () => {
     daysInSelectedWeek,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+
+  const monthIndex = monthIndexOverride ?? currentMonth;
+  const year = yearOverride ?? currentYear;
+  const effectiveWeekNumber = weekNumberOverride ?? weekNumber;
+  const days = (daysOverride ?? daysInSelectedWeek) || [];
+
+  // Get the current month's start date for isSameMonth check
+  const monthStart = startOfMonth(new Date(year, monthIndex));
+
+  console.log(year);
+  console.log(monthIndex);
+  console.log(monthStart);
 
   // Initialize textarea refs for the current week
   useEffect(() => {
@@ -29,35 +56,40 @@ const WeeklyVerticalView: React.FC = () => {
     >
       {/* Weekly planner grid */}
       <div className="rounded-lgflex flex-col">
-        <div
-          className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
-          style={{ backgroundColor, color: fontColor }}
-        >
+        {!hideHeader && (
           <div
-            className={`${
-              printedA3 ? "text-2xl" : "text-3xl"
-            } font-bold tracking-tighter ${customFont ? "planner-font" : ""}`}
+            className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
+            style={{ backgroundColor, color: fontColor }}
           >
-            {monthNames[currentMonth]}
+            <div
+              className={`${
+                printedA3 ? "text-2xl" : "text-3xl"
+              } font-bold tracking-tighter ${customFont ? "planner-font" : ""}`}
+            >
+              {monthNames[monthIndex]}
+            </div>
+            <div
+              className={`${printedA3 ? "text-xl" : "text-2xl"}mt-2 ${
+                customFont ? "planner-font" : ""
+              }`}
+            >
+              {effectiveWeekNumber || 0}. HÉT
+            </div>
           </div>
-          <div
-            className={`${printedA3 ? "text-xl" : "text-2xl"}mt-2 ${
-              customFont ? "planner-font" : ""
-            }`}
-          >
-            {weekNumber || 0}. HÉT
-          </div>
-        </div>
+        )}
 
         <div className="grid grid-rows-4 gap-2 p-4 grid-flow-col">
           {/* Days of the week */}
-          {(daysInSelectedWeek || []).map((day, index) => {
+          {days.map((day, index) => {
             const dayNumber = format(day, "d");
+            console.log(day);
 
             return (
               <div
                 key={index}
-                className="flex flex-col  rounded-lg border border-gray-200 overflow-hidden"
+                className={`flex flex-col  rounded-lg border border-gray-200 overflow-hidden ${
+                  !isSameMonth(day, monthStart) ? "opacity-50" : ""
+                }`}
                 style={{
                   height: printedA3 ? 145 : 225,
                   backgroundColor: containerColor,

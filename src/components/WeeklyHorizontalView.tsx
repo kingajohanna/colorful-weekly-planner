@@ -3,7 +3,21 @@ import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, startOfMonth, isSameMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 
-const WeeklyHorizontalView: React.FC = () => {
+type WeeklyHorizontalViewProps = {
+  daysOverride?: Date[];
+  weekNumberOverride?: number;
+  monthIndexOverride?: number;
+  yearOverride?: number;
+  hideHeader?: boolean;
+};
+
+const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
+  daysOverride,
+  weekNumberOverride,
+  monthIndexOverride,
+  yearOverride,
+  hideHeader,
+}) => {
   const {
     currentMonth,
     currentYear,
@@ -18,8 +32,13 @@ const WeeklyHorizontalView: React.FC = () => {
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
+  const monthIndex = monthIndexOverride ?? currentMonth;
+  const year = yearOverride ?? currentYear;
+  const effectiveWeekNumber = weekNumberOverride ?? weekNumber;
+  const days = (daysOverride ?? daysInSelectedWeek) || [];
+
   // Get the current month's start date for isSameMonth check
-  const monthStart = startOfMonth(new Date(currentYear, currentMonth));
+  const monthStart = startOfMonth(new Date(year, monthIndex));
 
   // Initialize textarea refs for the current week
   useEffect(() => {
@@ -34,25 +53,27 @@ const WeeklyHorizontalView: React.FC = () => {
       {/* Weekly planner grid */}
       <div className=" rounded-lg pt-2 flex flex-col">
         {/* Month sidebar */}
-        <div
-          className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
-          style={{ backgroundColor, color: fontColor }}
-        >
+        {!hideHeader && (
           <div
-            className={`text-2xl font-bold tracking-tighter ${
-              customFont ? "planner-font" : ""
-            }`}
+            className={`flex flex-col items-center justify-between mt-2 rounded-lg `}
+            style={{ backgroundColor, color: fontColor }}
           >
-            {monthNames[currentMonth]} {currentYear}
+            <div
+              className={`text-2xl font-bold tracking-tighter ${
+                customFont ? "planner-font" : ""
+              }`}
+            >
+              {monthNames[monthIndex]} {year}
+            </div>
+            <div className={`text-xl mt-2 ${customFont ? "planner-font" : ""}`}>
+              {effectiveWeekNumber || 0}. HÉT
+            </div>
           </div>
-          <div className={`text-xl mt-2 ${customFont ? "planner-font" : ""}`}>
-            {weekNumber || 0}. HÉT
-          </div>
-        </div>
+        )}
 
         <div className="grid grid-cols-4 gap-2 p-4">
           {/* Days of the week */}
-          {(daysInSelectedWeek || []).map((day, index) => {
+          {days.map((day, index) => {
             const dayNumber = format(day, "d");
 
             return (

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import {
   format,
@@ -11,7 +11,17 @@ import {
 } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 
-const MonthlyPlanner: React.FC = () => {
+type MonthlyPlannerProps = {
+  monthIndexOverride?: number;
+  yearOverride?: number;
+  hideHeader?: boolean;
+};
+
+const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
+  monthIndexOverride,
+  yearOverride,
+  hideHeader,
+}) => {
   const {
     currentMonth,
     currentYear,
@@ -23,8 +33,11 @@ const MonthlyPlanner: React.FC = () => {
     customFont,
   } = usePlannerContext();
 
+  const monthIndex = monthIndexOverride ?? currentMonth;
+  const year = yearOverride ?? currentYear;
+
   // Get the current month's start and end dates
-  const monthStart = startOfMonth(new Date(currentYear, currentMonth));
+  const monthStart = startOfMonth(new Date(year, monthIndex));
 
   // Get the start of the first week (including days from previous month if needed)
   const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
@@ -55,14 +68,16 @@ const MonthlyPlanner: React.FC = () => {
       style={{ backgroundColor }}
     >
       <div className="p-4">
-        <div
-          className={`text-center text-xl font-bold mb-4 ${
-            customFont ? "planner-font" : ""
-          }`}
-          style={{ color: fontColor }}
-        >
-          {monthNames[currentMonth]} {currentYear}
-        </div>
+        {!hideHeader && (
+          <div
+            className={`text-center text-xl font-bold mb-4 ${
+              customFont ? "planner-font" : ""
+            }`}
+            style={{ color: fontColor }}
+          >
+            {monthNames[monthIndex]} {year}
+          </div>
+        )}
 
         {/* Monthly calendar grid */}
         <div

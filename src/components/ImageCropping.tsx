@@ -1,6 +1,6 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import { getCroppedImg } from "@/utils/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
 
 type Props = {
@@ -8,10 +8,17 @@ type Props = {
 };
 
 export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
-  const { headerImage, backgroundColor } = usePlannerContext();
+  const {
+    headerImage,
+    backgroundColor,
+    croppedHeaderImage,
+    setCroppedHeaderImage,
+  } = usePlannerContext();
 
   const [cropToggle, setCropToggle] = useState(false);
-  const [croppedImage, setCroppedImage] = useState<string | null>(headerImage);
+  const [croppedImage, setCroppedImage] = useState<string | null>(
+    croppedHeaderImage ?? headerImage
+  );
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>({
@@ -21,10 +28,15 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
     height: 0,
   });
 
+  useEffect(() => {
+    setCroppedImage(croppedHeaderImage ?? headerImage);
+  }, [croppedHeaderImage, headerImage]);
+
   const onCrop = async () => {
     try {
       const croppedImage = await getCroppedImg(headerImage, croppedAreaPixels);
       setCroppedImage(croppedImage);
+      setCroppedHeaderImage?.(croppedImage);
       setCropToggle(false);
     } catch (e) {
       console.error(e);

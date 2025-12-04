@@ -8,7 +8,15 @@ import {
   getContrastingTextColor,
 } from "@/utils/backgroundColor";
 
-const PlannerSelectors: React.FC = () => {
+type PlannerSelectorsProps = {
+  onPrintFullYearMonths?: () => void;
+  onPrintFullYearWeeks?: () => void;
+};
+
+const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
+  onPrintFullYearMonths,
+  onPrintFullYearWeeks,
+}) => {
   const {
     backgroundColor,
     setBackgroundColor,
@@ -20,6 +28,8 @@ const PlannerSelectors: React.FC = () => {
     setContainerColor,
     headerImage,
     setHeaderImage,
+    croppedHeaderImage,
+    setCroppedHeaderImage,
     isMonthlyView,
     setIsMonthlyView,
     printedA3,
@@ -31,6 +41,10 @@ const PlannerSelectors: React.FC = () => {
     setCustomFontName,
     isVertical,
     setIsVertical,
+    headerImageMode,
+    setHeaderImageMode,
+    showAllPages,
+    setShowAllPages,
   } = usePlannerContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fontInputRef = useRef<HTMLInputElement>(null);
@@ -83,6 +97,7 @@ const PlannerSelectors: React.FC = () => {
       reader.onload = () => {
         const imageSrc = reader.result as string;
         setHeaderImage(imageSrc);
+        setCroppedHeaderImage?.(null);
         // Color extraction will happen automatically via useEffect
       };
       reader.readAsDataURL(file);
@@ -220,6 +235,12 @@ const PlannerSelectors: React.FC = () => {
           setPrintedA3
         )}
 
+        {renderSwitch(
+          isMonthlyView ? "Show all months" : "Show all weeks",
+          showAllPages || false,
+          (checked) => setShowAllPages?.(checked)
+        )}
+
         {renderColorPicker("Font Color", fontColor, setFontColor)}
 
         {renderColorPicker(
@@ -299,7 +320,7 @@ const PlannerSelectors: React.FC = () => {
 
       <Button variant="outline" className="gap-2" onClick={handlePrint}>
         <Printer className="h-4 w-4" />
-        Print {isMonthlyView ? "Month" : "Week"}
+        Print
       </Button>
     </div>
   );

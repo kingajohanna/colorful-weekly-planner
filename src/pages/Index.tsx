@@ -5,8 +5,14 @@ import WeeklyHorizontalView from "@/components/WeeklyHorizontalView";
 import MonthlyPlanner from "@/components/MonthlyPlanner";
 import PlannerSelectors from "@/components/PlannerSelectors";
 import { ImageCropping } from "@/components/ImageCropping";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getImageAspectRatio } from "@/utils/image";
+import {
+  FullYearMonthlyPrintView,
+  FullYearWeeklyPrintView,
+} from "@/components/WholeCalendar";
+
+type PrintViewMode = "none" | "year-months" | "year-weeks";
 
 const PlannerApp = () => {
   const {
@@ -16,7 +22,10 @@ const PlannerApp = () => {
     isMonthlyView,
     isVertical,
     printedA3,
+    currentYear,
+    showAllPages,
   } = usePlannerContext();
+  const [printView, setPrintView] = useState<PrintViewMode>("none");
 
   // Add custom font @font-face rule
   useEffect(() => {
@@ -99,6 +108,17 @@ const PlannerApp = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (printView !== "none") {
+      // Defer printing until after the full view is rendered
+      const timeoutId = window.setTimeout(() => {
+        window.print();
+        setPrintView("none");
+      }, 0);
+      return () => window.clearTimeout(timeoutId);
+    }
+  }, [printView]);
+
   return (
     <div
       className={`min-h-screen`}
@@ -108,17 +128,30 @@ const PlannerApp = () => {
           : {}
       }
     >
-      <PlannerSelectors />
-      <MonthHeader />
-      <ImageCropping
-        aspect={getImageAspectRatio(printedA3, isMonthlyView, isVertical)}
+      <PlannerSelectors
+        onPrintFullYearMonths={() => setPrintView("year-months")}
+        onPrintFullYearWeeks={() => setPrintView("year-weeks")}
       />
-      {isMonthlyView ? (
-        <MonthlyPlanner />
-      ) : isVertical ? (
-        <WeeklyVerticalView />
+      {showAllPages ? (
+        isMonthlyView ? (
+          <FullYearMonthlyPrintView year={currentYear + 1} />
+        ) : (
+          <FullYearWeeklyPrintView year={currentYear + 1} />
+        )
       ) : (
-        <WeeklyHorizontalView />
+        <>
+          <MonthHeader />
+          <ImageCropping
+            aspect={getImageAspectRatio(printedA3, isMonthlyView, isVertical)}
+          />
+          {isMonthlyView ? (
+            <MonthlyPlanner />
+          ) : isVertical ? (
+            <WeeklyVerticalView />
+          ) : (
+            <WeeklyHorizontalView />
+          )}
+        </>
       )}
     </div>
   );
