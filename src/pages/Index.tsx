@@ -286,7 +286,7 @@ const PlannerApp = () => {
 
   return (
     <div className={`min-h-screen `} style={{ backgroundColor }}>
-      <div className="flex items-center gap-4 print:hidden flex-wrap">
+      <div className="flex items-center gap-4 print:hidden flex-wrap flex-col">
         <div className="flex items-center gap-6 p-4">
           {renderSwitch(
             isMonthlyView ? "Monthly View" : "Weekly View",
@@ -305,34 +305,35 @@ const PlannerApp = () => {
             printedA3,
             setPrintedA3
           )}
+          {renderSwitch(
+            "Use Image Color",
+            useImageBasedColor || false,
+            handleImageBasedColorToggle
+          )}
         </div>
 
-        {renderSwitch(
-          "Use Image Color",
-          useImageBasedColor || false,
-          handleImageBasedColorToggle
-        )}
+        <div className="flex items-center gap-2">
+          {renderColorPicker(
+            "Background Color",
+            backgroundColor,
+            setBackgroundColor,
+            useImageBasedColor
+          )}
 
-        {renderColorPicker(
-          "Background Color",
-          backgroundColor,
-          setBackgroundColor,
-          useImageBasedColor
-        )}
+          {renderColorPicker("Font Color", fontColor, setFontColor)}
 
-        {renderColorPicker("Font Color", fontColor, setFontColor)}
+          {renderColorPicker(
+            "Day Box Font Color",
+            dayBoxFontColor,
+            setDayBoxFontColor
+          )}
 
-        {renderColorPicker(
-          "Day Box Font Color",
-          dayBoxFontColor,
-          setDayBoxFontColor
-        )}
-
-        {renderColorPicker(
-          "Container Color",
-          containerColor,
-          setContainerColor
-        )}
+          {renderColorPicker(
+            "Container Color",
+            containerColor,
+            setContainerColor
+          )}
+        </div>
 
         <div className="flex items-center pl-4 gap-2">
           <input
