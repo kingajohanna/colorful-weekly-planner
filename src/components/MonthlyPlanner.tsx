@@ -77,7 +77,7 @@ const MonthlyPlanner: React.FC = () => {
                 className={`p-2 text-center ${
                   customFont ? "planner-font" : ""
                 }`}
-                style={{ color: dayBoxFontColor, fontSize: "12%" }}
+                style={{ color: dayBoxFontColor, fontSize: "0.9rem" }}
               >
                 {day}
               </div>
@@ -90,22 +90,24 @@ const MonthlyPlanner: React.FC = () => {
               week.map((day, dayIndex) => (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className={`border border-gray-200 p-2 ${
+                  className={`border border-gray-200 p-1 pl-2 ${
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
                   style={{
-                    height: (printedA3 ? 540 : 460) / weeks.length,
+                    height: (printedA3 ? 600 : 402) / weeks.length,
                   }}
                 >
                   <div className="flex justify-between">
                     <span
                       className={customFont ? "planner-font" : ""}
-                      style={{ color: dayBoxFontColor }}
+                      style={{
+                        color: dayBoxFontColor,
+                        fontSize: printedA3 ? "1rem" : "0.8rem",
+                      }}
                     >
                       {format(day, "d")}
                     </span>
                   </div>
-                  {/* Space for notes - empty in this version */}
                 </div>
               ))
             )}

@@ -110,7 +110,9 @@ const PlannerApp = () => {
     >
       <PlannerSelectors />
       <MonthHeader />
-      <ImageCropping aspect={getImageAspectRatio(printedA3, isVertical)} />
+      <ImageCropping
+        aspect={getImageAspectRatio(printedA3, isMonthlyView, isVertical)}
+      />
       {isMonthlyView ? (
         <MonthlyPlanner />
       ) : isVertical ? (
