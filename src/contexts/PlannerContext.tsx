@@ -1,4 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import {
+  startOfMonth,
+  endOfMonth,
+  eachWeekOfInterval,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+} from "date-fns";
+import { calculateWeekNumber } from "@/utils/week";
 
 interface PlannerContextType {
   currentMonth: number;
@@ -27,6 +36,16 @@ interface PlannerContextType {
   setCustomFontName?: (name: string) => void;
   twoPagePrint?: boolean;
   setTwoPagePrint?: (enabled: boolean) => void;
+  isVertical?: boolean;
+  setIsVertical?: (isVertical: boolean) => void;
+  selectedWeekIndex?: number;
+  setSelectedWeekIndex?: (index: number) => void;
+  weeksInMonth?: Date[];
+  setWeeksInMonth?: (weeks: Date[]) => void;
+  weekNumber?: number;
+  setWeekNumber?: (number: number) => void;
+  daysInSelectedWeek?: Date[];
+  setDaysInSelectedWeek?: (days: Date[]) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -73,11 +92,55 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [customFont, setCustomFont] = useState<string | null>(null);
   const [customFontName, setCustomFontName] = useState<string>("Custom Font");
   const [twoPagePrint, setTwoPagePrint] = useState<boolean>(false);
+  const [isVertical, setIsVertical] = useState<boolean>(false);
+
+  const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
+  const [weeksInMonth, setWeeksInMonth] = useState<Date[]>([]);
+  const [weekNumber, setWeekNumber] = useState<number>(0);
+  const [daysInSelectedWeek, setDaysInSelectedWeek] = useState<Date[]>([]);
 
   useEffect(() => {
     const monthColor = defaultMonthColor[currentMonth];
     setBackgroundColor(monthColor);
   }, [currentMonth]);
+
+  // Calculate weeks in month and update week number when month/year changes
+  useEffect(() => {
+    // Reset selected week index when month changes
+    setSelectedWeekIndex(0);
+
+    // Get the current month's start and end dates
+    const monthStart = startOfMonth(new Date(currentYear, currentMonth));
+    const monthEnd = endOfMonth(monthStart);
+
+    // Get all weeks in the current month
+    const weeks = eachWeekOfInterval(
+      { start: monthStart, end: monthEnd },
+      { weekStartsOn: 1 } // Week starts on Monday
+    );
+
+    setWeeksInMonth(weeks);
+  }, [currentMonth, currentYear]);
+
+  // Calculate week number and days in selected week when weeksInMonth or selectedWeekIndex changes
+  useEffect(() => {
+    if (weeksInMonth.length === 0 || selectedWeekIndex >= weeksInMonth.length) {
+      return;
+    }
+
+    // Get the days for the selected week
+    const selectedWeekStart = weeksInMonth[selectedWeekIndex];
+    const selectedWeekEnd = endOfWeek(selectedWeekStart, { weekStartsOn: 1 });
+
+    const calculatedWeekNumber = calculateWeekNumber(selectedWeekStart);
+    setWeekNumber(calculatedWeekNumber);
+
+    const days = eachDayOfInterval({
+      start: selectedWeekStart,
+      end: selectedWeekEnd,
+    });
+    setDaysInSelectedWeek(days);
+  }, [weeksInMonth, selectedWeekIndex]);
 
   const setMonth = (month: number) => {
     if (month < 0) {
@@ -124,6 +187,17 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setCustomFontName,
         twoPagePrint,
         setTwoPagePrint,
+        isVertical,
+        setIsVertical,
+
+        selectedWeekIndex,
+        setSelectedWeekIndex,
+        weeksInMonth,
+        setWeeksInMonth,
+        weekNumber,
+        setWeekNumber,
+        daysInSelectedWeek,
+        setDaysInSelectedWeek,
       }}
     >
       {children}

@@ -9,9 +9,7 @@ import {
   endOfWeek,
   isSameMonth,
 } from "date-fns";
-
-import { ImageCropping } from "./ImageCropping";
-import { getImageAspectRatio } from "@/lib/imageUtils";
+import { monthNames, weekdays } from "@/translations/hu";
 
 const MonthlyPlanner: React.FC = () => {
   const {
@@ -52,40 +50,11 @@ const MonthlyPlanner: React.FC = () => {
     }
   });
 
-  // Weekday header labels
-  const weekdays = [
-    "HÉTFŐ",
-    "KEDD",
-    "SZERDA",
-    "CSÜTÖRTÖK",
-    "PÉNTEK",
-    "SZOMBAT",
-    "VASÁRNAP",
-  ];
-
-  // Month name in Hungarian
-  const monthNames = [
-    "JANUÁR",
-    "FEBRUÁR",
-    "MÁRCIUS",
-    "ÁPRILIS",
-    "MÁJUS",
-    "JÚNIUS",
-    "JÚLIUS",
-    "AUGUSZTUS",
-    "SZEPTEMBER",
-    "OKTÓBER",
-    "NOVEMBER",
-    "DECEMBER",
-  ];
-
   return (
     <div
       className={`flex flex-col ${customFont ? "planner-font" : ""}`}
       style={{ backgroundColor }}
     >
-      {/* Header image display */}
-      <ImageCropping aspect={getImageAspectRatio(printedA3, twoPagePrint)} />
       <div className="p-4">
         <div
           className={`text-center text-xl font-bold mb-4 ${

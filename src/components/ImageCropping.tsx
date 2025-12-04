@@ -1,5 +1,5 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { getCroppedImg } from "@/lib/utils";
+import { getCroppedImg } from "@/utils/image";
 import { useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
 
