@@ -50,6 +50,14 @@ interface PlannerContextType {
   clearMonthlyCroppedHeaderImage?: (monthIndex: number) => void;
   setWeeklyHeaderImage?: (weekNumber: number, image: string | null) => void;
   clearWeeklyCroppedHeaderImage?: (weekNumber: number) => void;
+  setMonthlyCroppedHeaderImage?: (
+    monthIndex: number,
+    image: string | null
+  ) => void;
+  setWeeklyCroppedHeaderImage?: (
+    weekNumber: number,
+    image: string | null
+  ) => void;
 
   setBackgroundColor: (color: string) => void;
   backgroundColor: string;
@@ -268,6 +276,27 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
     }));
   };
 
+  const setMonthlyCroppedHeaderImage = (
+    monthIndex: number,
+    image: string | null
+  ) => {
+    setMonthlyCroppedHeaderImages((prev) => {
+      const next = [...prev];
+      next[monthIndex] = image;
+      return next;
+    });
+  };
+
+  const setWeeklyCroppedHeaderImage = (
+    targetWeekNumber: number,
+    image: string | null
+  ) => {
+    setWeeklyCroppedHeaderImages((prev) => ({
+      ...prev,
+      [targetWeekNumber]: image,
+    }));
+  };
+
   return (
     <PlannerContext.Provider
       value={{
@@ -307,6 +336,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         clearMonthlyCroppedHeaderImage,
         setWeeklyHeaderImage,
         clearWeeklyCroppedHeaderImage,
+        setMonthlyCroppedHeaderImage,
+        setWeeklyCroppedHeaderImage,
 
         backgroundColor,
         setBackgroundColor,

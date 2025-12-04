@@ -5,6 +5,8 @@ import { monthNames } from "@/translations/hu";
 import { calculateWeekNumber } from "@/utils/week";
 import WeeklyVerticalView from "./WeeklyVerticalView";
 import WeeklyHorizontalView from "./WeeklyHorizontalView";
+import { ImageCropping } from "./ImageCropping";
+import { getImageAspectRatio } from "@/utils/image";
 
 type WeekPageProps = {
   year: number;
@@ -21,6 +23,7 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
     weeklyCroppedHeaderImages,
     setWeeklyHeaderImage,
     clearWeeklyCroppedHeaderImage,
+    setWeeklyCroppedHeaderImage,
   } = usePlannerContext();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -29,10 +32,8 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
   const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
   const weekNumber = calculateWeekNumber(weekStart);
 
-  const headerImg =
-    weeklyCroppedHeaderImages?.[weekNumber] ??
-    weeklyHeaderImages?.[weekNumber] ??
-    null;
+  const originalHeaderImg = weeklyHeaderImages?.[weekNumber] ?? null;
+  const croppedHeaderImg = weeklyCroppedHeaderImages?.[weekNumber] ?? null;
 
   const handleImageUploadForWeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -85,24 +86,16 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
         </div>
       </div>
 
-      {/* per-week header image */}
-      {headerImg && (
-        <div className="mr-4 ml-4">
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              paddingTop: `${(1 / (printedA3 ? 4 / 3 : 4 / 3)) * 100}%`,
-            }}
-            className="relative rounded-lg overflow-hidden"
-          >
-            <img
-              src={headerImg}
-              alt="Weekly calendar header"
-              className="absolute top-0 left-0 w-full h-full object-cover"
-            />
-          </div>
-        </div>
+      {/* per-week header image with cropping */}
+      {originalHeaderImg && (
+        <ImageCropping
+          aspect={getImageAspectRatio(printedA3, false, isVertical)}
+          image={originalHeaderImg}
+          croppedImageOverride={croppedHeaderImg ?? null}
+          onCropped={(cropped) =>
+            setWeeklyCroppedHeaderImage?.(weekNumber, cropped)
+          }
+        />
       )}
 
       {/* reuse existing weekly components, hiding their own header */}

@@ -5,9 +5,17 @@ import Cropper, { Area, Point } from "react-easy-crop";
 
 type Props = {
   aspect?: number;
+  image?: string | null;
+  croppedImageOverride?: string | null;
+  onCropped?: (croppedUrl: string | null) => void;
 };
 
-export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
+export const ImageCropping: React.FC<Props> = ({
+  aspect = 16 / 9,
+  image,
+  croppedImageOverride,
+  onCropped,
+}) => {
   const {
     headerImage,
     backgroundColor,
@@ -15,9 +23,11 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
     setCroppedHeaderImage,
   } = usePlannerContext();
 
+  const effectiveSourceImage = image ?? headerImage ?? null;
+
   const [cropToggle, setCropToggle] = useState(false);
   const [croppedImage, setCroppedImage] = useState<string | null>(
-    croppedHeaderImage ?? headerImage
+    croppedImageOverride ?? croppedHeaderImage ?? effectiveSourceImage
   );
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -29,14 +39,24 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
   });
 
   useEffect(() => {
-    setCroppedImage(croppedHeaderImage ?? headerImage);
-  }, [croppedHeaderImage, headerImage]);
+    setCroppedImage(
+      croppedImageOverride ?? croppedHeaderImage ?? effectiveSourceImage
+    );
+  }, [croppedImageOverride, croppedHeaderImage, effectiveSourceImage]);
 
   const onCrop = async () => {
     try {
-      const croppedImage = await getCroppedImg(headerImage, croppedAreaPixels);
+      if (!effectiveSourceImage) return;
+      const croppedImage = await getCroppedImg(
+        effectiveSourceImage,
+        croppedAreaPixels
+      );
       setCroppedImage(croppedImage);
-      setCroppedHeaderImage?.(croppedImage);
+      if (onCropped) {
+        onCropped(croppedImage);
+      } else {
+        setCroppedHeaderImage?.(croppedImage);
+      }
       setCropToggle(false);
     } catch (e) {
       console.error(e);
@@ -47,19 +67,19 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
 
   return (
     <>
-      {headerImage && (
+      {effectiveSourceImage && (
         <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
           {cropToggle ? (
             <div style={{ position: "relative", height: "500px" }}>
               <Cropper
-                image={headerImage}
+                image={effectiveSourceImage}
                 crop={crop}
                 zoom={zoom}
                 aspect={aspect}
                 onZoomChange={setZoom}
                 onCropChange={setCrop}
-                onCropComplete={(croppedArea, croppedAreaPixels) => {
-                  setCroppedAreaPixels(croppedAreaPixels);
+                onCropComplete={(_, croppedArea) => {
+                  setCroppedAreaPixels(croppedArea);
                 }}
               />
             </div>
@@ -74,7 +94,7 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9 }) => {
               onClick={() => setCropToggle(true)}
             >
               <img
-                src={croppedImage ?? headerImage}
+                src={croppedImage ?? effectiveSourceImage}
                 alt="Monthly calendar header"
                 className="absolute top-0 left-0 w-full h-full object-cover"
               />

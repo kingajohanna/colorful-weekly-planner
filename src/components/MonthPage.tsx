@@ -2,6 +2,7 @@ import { usePlannerContext } from "@/contexts/PlannerContext";
 import { useRef } from "react";
 import { monthNames } from "@/translations/hu";
 import MonthlyPlanner from "./MonthlyPlanner";
+import { ImageCropping } from "./ImageCropping";
 
 type MonthPageProps = {
   year: number;
@@ -18,14 +19,13 @@ export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
     monthlyCroppedHeaderImages,
     setMonthlyHeaderImage,
     clearMonthlyCroppedHeaderImage,
+    setMonthlyCroppedHeaderImage,
   } = usePlannerContext();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const headerImg =
-    monthlyCroppedHeaderImages?.[monthIndex] ??
-    monthlyHeaderImages?.[monthIndex] ??
-    null;
+  const originalHeaderImg = monthlyHeaderImages?.[monthIndex] ?? null;
+  const croppedHeaderImg = monthlyCroppedHeaderImages?.[monthIndex] ?? null;
   const coloredBackground = backgroundColor !== "#FFFFFF";
 
   const handleImageUploadForMonth = (
@@ -72,23 +72,15 @@ export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
         </div>
       </div>
 
-      {headerImg && (
-        <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              paddingTop: `${(1 / (printedA3 ? 4 / 3 : 4 / 3)) * 100}%`,
-            }}
-            className="relative rounded-lg overflow-hidden"
-          >
-            <img
-              src={headerImg}
-              alt="Monthly calendar header"
-              className="absolute top-0 left-0 w-full h-full object-cover"
-            />
-          </div>
-        </div>
+      {originalHeaderImg && (
+        <ImageCropping
+          aspect={4 / 3}
+          image={originalHeaderImg}
+          croppedImageOverride={croppedHeaderImg ?? null}
+          onCropped={(cropped) =>
+            setMonthlyCroppedHeaderImage?.(monthIndex, cropped)
+          }
+        />
       )}
 
       <MonthlyPlanner
