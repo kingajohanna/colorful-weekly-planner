@@ -1,5 +1,5 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Image, Printer, Type } from "lucide-react";
@@ -7,16 +7,33 @@ import {
   extractDominantColor,
   getContrastingTextColor,
 } from "@/utils/backgroundColor";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import {
+  ImagePrinting,
+  Sizes,
+  Templates,
+} from "../contexts/PlannerContext.types";
 
 type PlannerSelectorsProps = {
   onPrintFullYearMonths?: () => void;
   onPrintFullYearWeeks?: () => void;
 };
 
-const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
-  onPrintFullYearMonths,
-  onPrintFullYearWeeks,
-}) => {
+const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
   const {
     backgroundColor,
     setBackgroundColor,
@@ -30,23 +47,22 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
     setContainerColor,
     headerImage,
     setHeaderImage,
-    croppedHeaderImage,
+
     setCroppedHeaderImage,
-    isMonthlyView,
-    setIsMonthlyView,
-    printedA3,
-    setPrintedA3,
+    template,
+
     useImageBasedColor,
     setUseImageBasedColor,
     customFont,
     setCustomFont,
     setCustomFontName,
-    isVertical,
-    setIsVertical,
-    headerImageMode,
-    setHeaderImageMode,
+
     showAllPages,
     setShowAllPages,
+
+    setTemplate,
+    setSize,
+    setImagePrinting,
   } = usePlannerContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fontInputRef = useRef<HTMLInputElement>(null);
@@ -138,11 +154,9 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
   };
 
   // Handle toggle change for image-based color
-  const handleImageBasedColorToggle = async (checked: boolean) => {
-    setUseImageBasedColor(checked);
-
+  const handleImageBasedColorToggle = async () => {
     // If enabling and there's an image, extract color
-    if (checked && headerImage) {
+    if (headerImage) {
       try {
         const dominantColor = await extractDominantColor(headerImage);
         setBackgroundColor(dominantColor);
@@ -155,129 +169,152 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
       } catch (error) {
         console.error("Failed to extract color from image:", error);
       }
-    } else if (!checked) {
-      // When disabling, also adjust text colors for the current backgrounds
-      const titleTextColor = getContrastingTextColor(backgroundColor);
-      setFontColor(titleTextColor);
-      const dayBoxTextColor = getContrastingTextColor(containerColor);
-      setDayBoxFontColor(dayBoxTextColor);
     }
+  };
+
+  const resetColors = () => {
+    setBackgroundColor("#FFFFFF");
+    setFontColor("#1E3A5F");
+    setDayBoxFontColor("#1E3A5F");
+    setDayBoxBorderColor("#E5E7EB");
+    setContainerColor("#FFFFFF");
   };
 
   const handlePrint = () => {
     window.print();
   };
 
-  const renderColorPicker = (
+  const renderDropdownColorPicker = (
     title: string,
     color: string,
     setColor: (color: string) => void,
     disabled?: boolean
   ) => {
     return (
-      <div className="flex items-center">
-        <input
-          type="color"
-          className="h-8 w-8 border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          disabled={disabled}
-        />
-        <span
-          className="ml-2 text-lg font-semibold print:hidden"
-          style={{ color: fontColor }}
-        >
-          {title}
-        </span>
-      </div>
-    );
-  };
-
-  const renderSwitch = (
-    title: string,
-    checked: boolean,
-    onCheckedChange: (checked: boolean) => void
-  ) => {
-    return (
-      <div className="flex items-center">
-        <Switch
-          className="print:hidden"
-          style={{ color: fontColor }}
-          checked={checked}
-          onCheckedChange={onCheckedChange}
-        />
-        <span
-          className="ml-2 text-lg font-semibold print:hidden"
-          style={{ color: fontColor }}
-        >
-          {title}
-        </span>
-      </div>
+      <DropdownMenuItem
+        className="p-0"
+        disabled={disabled}
+        onSelect={(event) => event.preventDefault()}
+      >
+        <label className="flex items-center gap-2 px-2 py-1.5 cursor-pointer w-full">
+          <input
+            type="color"
+            className="h-6 w-6 border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            disabled={disabled}
+          />
+          <span className="text-sm select-none">{title}</span>
+        </label>
+      </DropdownMenuItem>
     );
   };
 
   return (
     <div className="flex items-center gap-4 print:hidden flex-wrap flex-col planner-selectors">
-      <div className="flex items-center gap-6 p-4">
-        {renderSwitch(
-          isMonthlyView ? "Monthly View" : "Weekly View",
-          isMonthlyView,
-          setIsMonthlyView
-        )}
+      <div className="flex items-center gap-6 p-4 w-[70%]">
+        <Select onValueChange={(value) => setTemplate(value as Templates)}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select a template…" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={Templates.Monthly}>Monthly</SelectItem>
+            <SelectItem value={Templates.WeeklyHorizontal}>
+              Weekly horizontal
+            </SelectItem>
+            <SelectItem value={Templates.WeeklyVertical}>
+              Weekly vertical
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
-        {!isMonthlyView &&
-          renderSwitch(
-            isVertical ? "Vertical" : "Horizontal",
-            isVertical || false,
-            (checked) => setIsVertical?.(checked)
-          )}
-        {renderSwitch(
-          printedA3 ? "A3 Print" : "A4 Print",
-          printedA3,
-          setPrintedA3
-        )}
+        <Select onValueChange={(value) => setSize(value as Sizes)}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select a size" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={Sizes.A4}>A4</SelectItem>
+            <SelectItem value={Sizes.A3}>A3</SelectItem>
+          </SelectContent>
+        </Select>
 
-        {renderSwitch(
-          isMonthlyView ? "Show all months" : "Show all weeks",
-          showAllPages || false,
-          (checked) => setShowAllPages?.(checked)
-        )}
+        <Select
+          onValueChange={(value) => setImagePrinting(value as ImagePrinting)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Select a image printing" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ImagePrinting.PrintWithImages}>
+              Print with images
+            </SelectItem>
+            <SelectItem value={ImagePrinting.PlaceholderFor10x15}>
+              Placeholder for 10x15
+            </SelectItem>
+            <SelectItem value={ImagePrinting.PlaceholderFor11x17}>
+              Placeholder for 11x17
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
-        {renderColorPicker("Font Color", fontColor, setFontColor)}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              Colors
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent style={{ width: "300px" }}>
+            {renderDropdownColorPicker("Font Color", fontColor, setFontColor)}
+            {renderDropdownColorPicker(
+              "Day Box Font Color",
+              dayBoxFontColor,
+              setDayBoxFontColor
+            )}
+            {renderDropdownColorPicker(
+              "Day Box Border Color",
+              dayBoxBorderColor || "#E5E7EB",
+              setDayBoxBorderColor || (() => {}),
+              false
+            )}
+            <DropdownMenuItem onClick={() => resetColors()}>
+              Reset colors
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>
+              Background Colors - be careful with background colors, because
+              print may not be as expected
+            </DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => handleImageBasedColorToggle()}>
+              Use image based color
+            </DropdownMenuItem>
+            {renderDropdownColorPicker(
+              "Day Box Background Color",
+              containerColor,
+              setContainerColor
+            )}
+            {renderDropdownColorPicker(
+              "Background Color",
+              backgroundColor,
+              setBackgroundColor,
+              useImageBasedColor
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-        {renderColorPicker(
-          "Day Box Font Color",
-          dayBoxFontColor,
-          setDayBoxFontColor
-        )}
-        {renderColorPicker(
-          "Day Box Border Color",
-          dayBoxBorderColor || "#E5E7EB",
-          setDayBoxBorderColor || (() => {})
-        )}
-      </div>
-
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-500 w-[300px]">
-          be careful with background colors, because print may not be as
-          expected
-        </span>
-        {renderSwitch(
-          "Use Image Color",
-          useImageBasedColor || false,
-          handleImageBasedColorToggle
-        )}
-        {renderColorPicker(
-          "Background Color",
-          backgroundColor,
-          setBackgroundColor,
-          useImageBasedColor
-        )}
-        {renderColorPicker(
-          "Day Box Background Color",
-          containerColor,
-          setContainerColor
-        )}
+        <div className="flex items-center align-end w-full">
+          <Switch
+            className="print:hidden"
+            style={{ color: fontColor }}
+            checked={showAllPages || false}
+            onCheckedChange={(checked) => setShowAllPages?.(checked)}
+          />
+          <span
+            className="ml-2 text-lg font-semibold print:hidden"
+            style={{ color: fontColor }}
+          >
+            Show all {template === Templates.Monthly ? "months" : "weeks"}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center pl-4 gap-2">
@@ -326,6 +363,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = ({
             Upload Font
           </Button>
         )}
+
         <Button variant="outline" className="gap-2" onClick={handlePrint}>
           <Printer className="h-4 w-4" />
           Print

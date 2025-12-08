@@ -1,13 +1,10 @@
+import { Sizes, Templates } from "@/contexts/PlannerContext.types";
 import { Area } from "react-easy-crop";
 
-export const getImageAspectRatio = (
-  isA3: boolean,
-  isMonthlyView: boolean,
-  isVertical?: boolean
-) => {
-  if (isA3 || isMonthlyView) {
+export const getImageAspectRatio = (size: Sizes, template?: Templates) => {
+  if (size === Sizes.A3 || template === Templates.Monthly) {
     return 4 / 3;
-  } else if (isVertical) {
+  } else if (template === Templates.WeeklyVertical) {
     return 2 / 3;
   } else {
     return 4 / 3;

@@ -11,6 +11,7 @@ import {
   FullYearMonthlyPrintView,
   FullYearWeeklyPrintView,
 } from "@/components/WholeCalendar";
+import { Sizes, Templates } from "@/contexts/PlannerContext.types";
 
 type PrintViewMode = "none" | "year-months" | "year-weeks";
 
@@ -19,9 +20,8 @@ const PlannerApp = () => {
     backgroundColor,
     customFont,
     customFontName,
-    isMonthlyView,
-    isVertical,
-    printedA3,
+    template,
+    size,
     currentYear,
     showAllPages,
   } = usePlannerContext();
@@ -133,7 +133,7 @@ const PlannerApp = () => {
         onPrintFullYearWeeks={() => setPrintView("year-weeks")}
       />
       {showAllPages ? (
-        isMonthlyView ? (
+        template === Templates.Monthly ? (
           <FullYearMonthlyPrintView year={currentYear + 1} />
         ) : (
           <FullYearWeeklyPrintView year={currentYear + 1} />
@@ -141,16 +141,10 @@ const PlannerApp = () => {
       ) : (
         <>
           <MonthHeader />
-          <ImageCropping
-            aspect={getImageAspectRatio(printedA3, isMonthlyView, isVertical)}
-          />
-          {isMonthlyView ? (
-            <MonthlyPlanner />
-          ) : isVertical ? (
-            <WeeklyVerticalView />
-          ) : (
-            <WeeklyHorizontalView />
-          )}
+          <ImageCropping aspect={getImageAspectRatio(size, template)} />
+          {template === Templates.Monthly && <MonthlyPlanner />}{" "}
+          {template === Templates.WeeklyVertical && <WeeklyVerticalView />}
+          {template === Templates.WeeklyHorizontal && <WeeklyHorizontalView />}
         </>
       )}
     </div>

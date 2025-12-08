@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, isSameMonth, startOfMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
+import { Sizes } from "@/contexts/PlannerContext.types";
 
 type WeeklyVerticalViewProps = {
   daysOverride?: Date[];
@@ -26,7 +27,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     dayBoxFontColor,
     dayBoxBorderColor,
     containerColor,
-    printedA3,
+    size,
     customFont,
     weekNumber,
     daysInSelectedWeek,
@@ -64,13 +65,13 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
           >
             <div
               className={`${
-                printedA3 ? "text-2xl" : "text-3xl"
+                size === Sizes.A3 ? "text-2xl" : "text-3xl"
               } font-bold tracking-tighter ${customFont ? "planner-font" : ""}`}
             >
               {monthNames[monthIndex]}
             </div>
             <div
-              className={`${printedA3 ? "text-xl" : "text-2xl"}mt-2 ${
+              className={`${size === Sizes.A3 ? "text-xl" : "text-2xl"}mt-2 ${
                 customFont ? "planner-font" : ""
               }`}
             >
@@ -92,7 +93,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                   !isSameMonth(day, monthStart) ? "opacity-50" : ""
                 }`}
                 style={{
-                  height: printedA3 ? 145 : 225,
+                  height: size === Sizes.A3 ? 145 : 225,
                   backgroundColor: containerColor,
                   borderColor: dayBoxBorderColor,
                 }}

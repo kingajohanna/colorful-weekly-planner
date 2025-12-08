@@ -13,7 +13,6 @@ export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
   const {
     backgroundColor,
     fontColor,
-    printedA3,
     customFont,
     monthlyHeaderImages,
     monthlyCroppedHeaderImages,

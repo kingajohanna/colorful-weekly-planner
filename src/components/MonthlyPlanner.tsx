@@ -10,6 +10,7 @@ import {
   isSameMonth,
 } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
+import { Sizes } from "@/contexts/PlannerContext.types";
 
 type MonthlyPlannerProps = {
   monthIndexOverride?: number;
@@ -30,7 +31,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
     dayBoxFontColor,
     dayBoxBorderColor,
     containerColor,
-    printedA3,
+    size,
     customFont,
   } = usePlannerContext();
 
@@ -113,7 +114,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
                   style={{
-                    height: (printedA3 ? 600 : 402) / weeks.length,
+                    height: (size === Sizes.A3 ? 600 : 402) / weeks.length,
                     borderColor: dayBoxBorderColor,
                   }}
                 >
@@ -122,7 +123,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                       className={customFont ? "planner-font" : ""}
                       style={{
                         color: dayBoxFontColor,
-                        fontSize: printedA3 ? "1rem" : "0.8rem",
+                        fontSize: size === Sizes.A3 ? "1rem" : "0.8rem",
                       }}
                     >
                       {format(day, "d")}

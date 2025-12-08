@@ -7,6 +7,7 @@ import WeeklyVerticalView from "./WeeklyVerticalView";
 import WeeklyHorizontalView from "./WeeklyHorizontalView";
 import { ImageCropping } from "./ImageCropping";
 import { getImageAspectRatio } from "@/utils/image";
+import { Templates } from "@/contexts/PlannerContext.types";
 
 type WeekPageProps = {
   year: number;
@@ -16,9 +17,9 @@ type WeekPageProps = {
 export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
   const {
     fontColor,
-    printedA3,
+    size,
     customFont,
-    isVertical,
+    template,
     weeklyHeaderImages,
     weeklyCroppedHeaderImages,
     setWeeklyHeaderImage,
@@ -89,7 +90,7 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
       {/* per-week header image with cropping */}
       {originalHeaderImg && (
         <ImageCropping
-          aspect={getImageAspectRatio(printedA3, false, isVertical)}
+          aspect={getImageAspectRatio(size, template)}
           image={originalHeaderImg}
           croppedImageOverride={croppedHeaderImg ?? null}
           onCropped={(cropped) =>
@@ -99,7 +100,7 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
       )}
 
       {/* reuse existing weekly components, hiding their own header */}
-      {isVertical ? (
+      {template === Templates.WeeklyVertical && (
         <WeeklyVerticalView
           daysOverride={days}
           weekNumberOverride={weekNumber}
@@ -107,7 +108,8 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
           yearOverride={year}
           hideHeader
         />
-      ) : (
+      )}
+      {template === Templates.WeeklyHorizontal && (
         <WeeklyHorizontalView
           daysOverride={days}
           weekNumberOverride={weekNumber}

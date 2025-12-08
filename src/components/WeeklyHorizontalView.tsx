@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, startOfMonth, isSameMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
+import { Sizes } from "@/contexts/PlannerContext.types";
 
 type WeeklyHorizontalViewProps = {
   daysOverride?: Date[];
@@ -26,7 +27,7 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
     dayBoxFontColor,
     dayBoxBorderColor,
     containerColor,
-    printedA3,
+    size,
     customFont,
     weekNumber,
     daysInSelectedWeek,
@@ -82,7 +83,7 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
                 key={index}
                 className="flex flex-col rounded-lg border border-gray-200 overflow-hidden "
                 style={{
-                  height: printedA3 ? 280 : 180,
+                  height: size === Sizes.A3 ? 280 : 180,
                   backgroundColor: containerColor,
                   borderColor: dayBoxBorderColor,
                 }}

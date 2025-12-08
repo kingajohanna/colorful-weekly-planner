@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
+import { Templates } from "@/contexts/PlannerContext.types";
 
 const monthTranslations = [
   "JANUÁR",
@@ -29,7 +30,7 @@ const MonthHeader: React.FC = () => {
     setSelectedWeekIndex,
     weeksInMonth,
     weekNumber,
-    isMonthlyView,
+    template,
   } = usePlannerContext();
 
   return (
@@ -54,7 +55,7 @@ const MonthHeader: React.FC = () => {
         </Button>
       </div>
 
-      {!isMonthlyView && (
+      {template !== Templates.Monthly && (
         <div className="flex justify-between p-4 print:hidden">
           <Button
             variant="outline"
