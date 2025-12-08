@@ -10,36 +10,7 @@ type MonthPageProps = {
 };
 
 export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
-  const {
-    backgroundColor,
-    fontColor,
-    customFont,
-    monthlyHeaderImages,
-    monthlyCroppedHeaderImages,
-    setMonthlyHeaderImage,
-    clearMonthlyCroppedHeaderImage,
-    setMonthlyCroppedHeaderImage,
-  } = usePlannerContext();
-
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const originalHeaderImg = monthlyHeaderImages?.[monthIndex] ?? null;
-  const croppedHeaderImg = monthlyCroppedHeaderImages?.[monthIndex] ?? null;
-  const coloredBackground = backgroundColor !== "#FFFFFF";
-
-  const handleImageUploadForMonth = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const imageSrc = reader.result as string;
-      setMonthlyHeaderImage?.(monthIndex, imageSrc);
-      clearMonthlyCroppedHeaderImage?.(monthIndex);
-    };
-    reader.readAsDataURL(file);
-  };
+  const { fontColor, customFont } = usePlannerContext();
 
   return (
     <div className="mb-8 monthly-planner-wrapper">
@@ -52,35 +23,9 @@ export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
         >
           {monthNames[monthIndex]} {year}
         </span>
-        <div>
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            accept="image/*"
-            onChange={handleImageUploadForMonth}
-          />
-          <button
-            type="button"
-            className="text-sm px-3 py-1 border rounded-md hover:bg-gray-100"
-            style={{ color: fontColor }}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Add image
-          </button>
-        </div>
       </div>
 
-      {originalHeaderImg && (
-        <ImageCropping
-          aspect={4 / 3}
-          image={originalHeaderImg}
-          croppedImageOverride={croppedHeaderImg ?? null}
-          onCropped={(cropped) =>
-            setMonthlyCroppedHeaderImage?.(monthIndex, cropped)
-          }
-        />
-      )}
+      <ImageCropping aspect={4 / 3} index={monthIndex} />
 
       <MonthlyPlanner
         monthIndexOverride={monthIndex}

@@ -34,31 +34,15 @@ interface PlannerContextType {
   showAllPages?: boolean;
   setShowAllPages?: (show: boolean) => void;
 
-  headerImage?: string | null;
-  setHeaderImage?: (image: string | null) => void;
-  croppedHeaderImage?: string | null;
-  setCroppedHeaderImage?: (image: string | null) => void;
+  setImage?: (image: string | null, index?: number) => void;
+  images?: (string | null)[];
+  getCurrentImage?: (index?: number) => string | null;
 
-  headerImageMode?: "single" | "monthly" | "weekly";
-  setHeaderImageMode?: (mode: "single" | "monthly" | "weekly") => void;
+  croppedImages?: (string | null)[];
+  setCroppedImage?: (image: string | null, index?: number) => void;
+  getCurrentCroppedImage?: (index?: number) => string | null;
 
-  monthlyHeaderImages?: (string | null)[];
-  monthlyCroppedHeaderImages?: (string | null)[];
-  weeklyHeaderImages?: Record<number, string | null>;
-  weeklyCroppedHeaderImages?: Record<number, string | null>;
-
-  setMonthlyHeaderImage?: (monthIndex: number, image: string | null) => void;
-  clearMonthlyCroppedHeaderImage?: (monthIndex: number) => void;
-  setWeeklyHeaderImage?: (weekNumber: number, image: string | null) => void;
-  clearWeeklyCroppedHeaderImage?: (weekNumber: number) => void;
-  setMonthlyCroppedHeaderImage?: (
-    monthIndex: number,
-    image: string | null
-  ) => void;
-  setWeeklyCroppedHeaderImage?: (
-    weekNumber: number,
-    image: string | null
-  ) => void;
+  clearImage?: (index: number) => void;
 
   setBackgroundColor: (color: string) => void;
   backgroundColor: string;
@@ -110,30 +94,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const [showAllPages, setShowAllPages] = useState<boolean>(false);
 
-  const [headerImageMode, setHeaderImageMode] = useState<
-    "single" | "monthly" | "weekly"
-  >("single");
-
-  const [singleHeaderImage, setSingleHeaderImage] = useState<string | null>(
+  const [images, setImages] = useState<(string | null)[]>([]);
+  const [croppedImages, setCroppedImages] = useState<(string | null)[]>([]);
+  const [currentImage, setCurrentImage] = useState<string | null>(null);
+  const [currentCroppedImage, setCurrentCroppedImage] = useState<string | null>(
     null
   );
-  const [singleCroppedHeaderImage, setSingleCroppedHeaderImage] = useState<
-    string | null
-  >(null);
-
-  const [monthlyHeaderImages, setMonthlyHeaderImages] = useState<
-    (string | null)[]
-  >(() => Array(12).fill(null));
-  const [monthlyCroppedHeaderImages, setMonthlyCroppedHeaderImages] = useState<
-    (string | null)[]
-  >(() => Array(12).fill(null));
-
-  const [weeklyHeaderImages, setWeeklyHeaderImages] = useState<
-    Record<number, string | null>
-  >({});
-  const [weeklyCroppedHeaderImages, setWeeklyCroppedHeaderImages] = useState<
-    Record<number, string | null>
-  >({});
 
   const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
   const [weeksInMonth, setWeeksInMonth] = useState<Date[]>([]);
@@ -195,111 +161,44 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
     setCurrentYear(year);
   };
 
-  const headerImage =
-    headerImageMode === "single"
-      ? singleHeaderImage
-      : headerImageMode === "monthly"
-      ? monthlyHeaderImages[currentMonth] ?? null
-      : headerImageMode === "weekly" && weekNumber
-      ? weeklyHeaderImages[weekNumber] ?? null
-      : null;
+  const setImage = (image: string | null, index?: number) => {
+    const effectiveIndex =
+      index ?? (template === Templates.Monthly ? currentMonth : weekNumber);
 
-  const croppedHeaderImage =
-    headerImageMode === "single"
-      ? singleCroppedHeaderImage
-      : headerImageMode === "monthly"
-      ? monthlyCroppedHeaderImages[currentMonth] ?? null
-      : headerImageMode === "weekly" && weekNumber
-      ? weeklyCroppedHeaderImages[weekNumber] ?? null
-      : null;
-
-  const setHeaderImage = (image: string | null) => {
-    if (headerImageMode === "single") {
-      setSingleHeaderImage(image);
-    } else if (headerImageMode === "monthly") {
-      setMonthlyHeaderImages((prev) => {
-        const next = [...prev];
-        next[currentMonth] = image;
-        return next;
-      });
-    } else if (headerImageMode === "weekly" && weekNumber) {
-      setWeeklyHeaderImages((prev) => ({
-        ...prev,
-        [weekNumber]: image,
-      }));
-    }
-  };
-
-  const setCroppedHeaderImage = (image: string | null) => {
-    if (headerImageMode === "single") {
-      setSingleCroppedHeaderImage(image);
-    } else if (headerImageMode === "monthly") {
-      setMonthlyCroppedHeaderImages((prev) => {
-        const next = [...prev];
-        next[currentMonth] = image;
-        return next;
-      });
-    } else if (headerImageMode === "weekly" && weekNumber) {
-      setWeeklyCroppedHeaderImages((prev) => ({
-        ...prev,
-        [weekNumber]: image,
-      }));
-    }
-  };
-
-  const setMonthlyHeaderImage = (monthIndex: number, image: string | null) => {
-    setMonthlyHeaderImages((prev) => {
+    setImages((prev) => {
       const next = [...prev];
-      next[monthIndex] = image;
+      next[effectiveIndex] = image;
       return next;
     });
   };
 
-  const clearMonthlyCroppedHeaderImage = (monthIndex: number) => {
-    setMonthlyCroppedHeaderImages((prev) => {
+  const setCroppedImage = (image: string | null, index?: number) => {
+    const effectiveIndex =
+      index ?? (template === Templates.Monthly ? currentMonth : weekNumber);
+
+    setCroppedImages((prev) => {
       const next = [...prev];
-      next[monthIndex] = null;
+      next[effectiveIndex] = image;
       return next;
     });
   };
 
-  const setWeeklyHeaderImage = (
-    targetWeekNumber: number,
-    image: string | null
-  ) => {
-    setWeeklyHeaderImages((prev) => ({
-      ...prev,
-      [targetWeekNumber]: image,
-    }));
+  const getCurrentImage = (index?: number) => {
+    const effectiveIndex =
+      index ?? (template === Templates.Monthly ? currentMonth : weekNumber);
+    return images?.[effectiveIndex] ?? null;
   };
 
-  const clearWeeklyCroppedHeaderImage = (targetWeekNumber: number) => {
-    setWeeklyCroppedHeaderImages((prev) => ({
-      ...prev,
-      [targetWeekNumber]: null,
-    }));
+  const getCurrentCroppedImage = (index?: number) => {
+    const effectiveIndex =
+      index ?? (template === Templates.Monthly ? currentMonth : weekNumber);
+    return croppedImages?.[effectiveIndex] ?? null;
   };
 
-  const setMonthlyCroppedHeaderImage = (
-    monthIndex: number,
-    image: string | null
-  ) => {
-    setMonthlyCroppedHeaderImages((prev) => {
-      const next = [...prev];
-      next[monthIndex] = image;
-      return next;
-    });
-  };
-
-  const setWeeklyCroppedHeaderImage = (
-    targetWeekNumber: number,
-    image: string | null
-  ) => {
-    setWeeklyCroppedHeaderImages((prev) => ({
-      ...prev,
-      [targetWeekNumber]: image,
-    }));
-  };
+  useEffect(() => {
+    console.log("images", images);
+    console.log("croppedImages", croppedImages);
+  }, [images, croppedImages]);
 
   return (
     <PlannerContext.Provider
@@ -328,22 +227,12 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         imagePrinting,
         setImagePrinting,
 
-        headerImage,
-        setHeaderImage,
-        croppedHeaderImage,
-        setCroppedHeaderImage,
-        headerImageMode,
-        setHeaderImageMode,
-        monthlyHeaderImages,
-        monthlyCroppedHeaderImages,
-        weeklyHeaderImages,
-        weeklyCroppedHeaderImages,
-        setMonthlyHeaderImage,
-        clearMonthlyCroppedHeaderImage,
-        setWeeklyHeaderImage,
-        clearWeeklyCroppedHeaderImage,
-        setMonthlyCroppedHeaderImage,
-        setWeeklyCroppedHeaderImage,
+        images,
+        setImage,
+        croppedImages,
+        setCroppedImage,
+        getCurrentImage,
+        getCurrentCroppedImage,
 
         backgroundColor,
         setBackgroundColor,

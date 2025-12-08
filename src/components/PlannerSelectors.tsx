@@ -45,10 +45,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     setDayBoxBorderColor,
     containerColor,
     setContainerColor,
-    headerImage,
-    setHeaderImage,
 
-    setCroppedHeaderImage,
     template,
 
     useImageBasedColor,
@@ -63,14 +60,15 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     setTemplate,
     setSize,
     setImagePrinting,
+    getCurrentImage,
   } = usePlannerContext();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const fontInputRef = useRef<HTMLInputElement>(null);
 
   // Automatically extract color when image changes and toggle is enabled
   useEffect(() => {
-    if (useImageBasedColor && headerImage) {
-      extractDominantColor(headerImage)
+    if (useImageBasedColor) {
+      extractDominantColor(getCurrentImage())
         .then((dominantColor) => {
           setBackgroundColor(dominantColor);
           // Automatically adjust title text color based on background brightness
@@ -85,7 +83,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
         });
     }
   }, [
-    headerImage,
+    getCurrentImage,
     useImageBasedColor,
     setBackgroundColor,
     setFontColor,
@@ -107,20 +105,6 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     const dayBoxTextColor = getContrastingTextColor(containerColor);
     setDayBoxFontColor(dayBoxTextColor);
   }, [containerColor, setDayBoxFontColor]);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const imageSrc = reader.result as string;
-        setHeaderImage(imageSrc);
-        setCroppedHeaderImage?.(null);
-        // Color extraction will happen automatically via useEffect
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   const handleFontUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -156,9 +140,9 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
   // Handle toggle change for image-based color
   const handleImageBasedColorToggle = async () => {
     // If enabling and there's an image, extract color
-    if (headerImage) {
+    if (getCurrentImage()) {
       try {
-        const dominantColor = await extractDominantColor(headerImage);
+        const dominantColor = await extractDominantColor(getCurrentImage());
         setBackgroundColor(dominantColor);
         // Automatically adjust title text color based on background brightness
         const titleTextColor = getContrastingTextColor(dominantColor);
@@ -318,14 +302,6 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
       </div>
 
       <div className="flex items-center pl-4 gap-2">
-        <input
-          type="file"
-          ref={fileInputRef}
-          className="hidden"
-          accept="image/*"
-          onChange={handleImageUpload}
-        />
-
         <input
           type="file"
           ref={fontInputRef}

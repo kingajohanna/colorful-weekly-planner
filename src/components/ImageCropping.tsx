@@ -1,37 +1,29 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { ImagePrinting } from "@/contexts/PlannerContext.types";
+import { ImagePrinting, Templates } from "@/contexts/PlannerContext.types";
 import { getCroppedImg } from "@/utils/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
 import { Button } from "./ui/button";
+import { Image } from "lucide-react";
 
 type Props = {
   aspect?: number;
-  image?: string | null;
-  croppedImageOverride?: string | null;
-  onCropped?: (croppedUrl: string | null) => void;
+  index?: number;
 };
 
-export const ImageCropping: React.FC<Props> = ({
-  aspect = 16 / 9,
-  image,
-  croppedImageOverride,
-  onCropped,
-}) => {
+export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const {
-    headerImage,
     backgroundColor,
-    croppedHeaderImage,
-    setCroppedHeaderImage,
     imagePrinting,
+    setImage,
+    setCroppedImage,
+    getCurrentImage,
+    getCurrentCroppedImage,
   } = usePlannerContext();
 
-  const effectiveSourceImage = image ?? headerImage ?? null;
-
   const [cropToggle, setCropToggle] = useState(false);
-  const [croppedImage, setCroppedImage] = useState<string | null>(
-    croppedImageOverride ?? croppedHeaderImage ?? effectiveSourceImage
-  );
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area>({
@@ -41,25 +33,14 @@ export const ImageCropping: React.FC<Props> = ({
     height: 0,
   });
 
-  useEffect(() => {
-    setCroppedImage(
-      croppedImageOverride ?? croppedHeaderImage ?? effectiveSourceImage
-    );
-  }, [croppedImageOverride, croppedHeaderImage, effectiveSourceImage]);
+  const currentImage = getCurrentImage(index);
+  const currentCroppedImage = getCurrentCroppedImage(index);
 
   const onCrop = async () => {
     try {
-      if (!effectiveSourceImage) return;
-      const croppedImage = await getCroppedImg(
-        effectiveSourceImage,
-        croppedAreaPixels
-      );
-      setCroppedImage(croppedImage);
-      if (onCropped) {
-        onCropped(croppedImage);
-      } else {
-        setCroppedHeaderImage?.(croppedImage);
-      }
+      if (!currentImage) return;
+      const croppedImage = await getCroppedImg(currentImage, croppedAreaPixels);
+      setCroppedImage(croppedImage, index);
       setCropToggle(false);
     } catch (e) {
       console.error(e);
@@ -67,6 +48,19 @@ export const ImageCropping: React.FC<Props> = ({
   };
 
   const coloredBackground = backgroundColor !== "#FFFFFF";
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const imageSrc = reader.result as string;
+        setImage?.(imageSrc, index);
+        setCroppedImage?.(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   if (imagePrinting !== ImagePrinting.PrintWithImages) {
     let width = "";
@@ -99,27 +93,37 @@ export const ImageCropping: React.FC<Props> = ({
     );
   }
 
-  if (!image) {
+  if (!currentImage) {
     return (
-      <Button
-        variant="outline"
-        className="gap-2"
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <Image className="h-4 w-4" />
-        Add Header Image
-      </Button>
+      <div className="m-6 flex items-center justify-center">
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={handleImageUpload}
+        />
+
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Image className="h-4 w-4" />
+          Add Header Image
+        </Button>
+      </div>
     );
   }
 
   return (
     <>
-      {effectiveSourceImage && (
+      {currentImage && (
         <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
           {cropToggle ? (
             <div style={{ position: "relative", height: "500px" }}>
               <Cropper
-                image={effectiveSourceImage}
+                image={currentImage}
                 crop={crop}
                 zoom={zoom}
                 aspect={aspect}
@@ -141,7 +145,7 @@ export const ImageCropping: React.FC<Props> = ({
               onClick={() => setCropToggle(true)}
             >
               <img
-                src={croppedImage ?? effectiveSourceImage}
+                src={currentCroppedImage ?? currentImage}
                 alt="Monthly calendar header"
                 className="absolute top-0 left-0 w-full h-full object-cover"
               />

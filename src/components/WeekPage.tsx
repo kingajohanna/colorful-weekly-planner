@@ -15,38 +15,11 @@ type WeekPageProps = {
 };
 
 export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
-  const {
-    fontColor,
-    size,
-    customFont,
-    template,
-    weeklyHeaderImages,
-    weeklyCroppedHeaderImages,
-    setWeeklyHeaderImage,
-    clearWeeklyCroppedHeaderImage,
-    setWeeklyCroppedHeaderImage,
-  } = usePlannerContext();
-
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { fontColor, size, customFont, template } = usePlannerContext();
 
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const days = eachDayOfInterval({ start: weekStart, end: weekEnd });
   const weekNumber = calculateWeekNumber(weekStart);
-
-  const originalHeaderImg = weeklyHeaderImages?.[weekNumber] ?? null;
-  const croppedHeaderImg = weeklyCroppedHeaderImages?.[weekNumber] ?? null;
-
-  const handleImageUploadForWeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const imageSrc = reader.result as string;
-      setWeeklyHeaderImage?.(weekNumber, imageSrc);
-      clearWeeklyCroppedHeaderImage?.(weekNumber);
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Use the month that belongs to the target year, so week 1 of the year
   // shows JANUÁR even if the week starts in December of the previous year.
@@ -68,36 +41,12 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
         >
           {weekLabel}
         </span>
-        <div>
-          <input
-            type="file"
-            ref={fileInputRef}
-            className="hidden"
-            accept="image/*"
-            onChange={handleImageUploadForWeek}
-          />
-          <button
-            type="button"
-            className="text-sm px-3 py-1 border rounded-md hover:bg-gray-100"
-            style={{ color: fontColor }}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Add image
-          </button>
-        </div>
       </div>
 
-      {/* per-week header image with cropping */}
-      {originalHeaderImg && (
-        <ImageCropping
-          aspect={getImageAspectRatio(size, template)}
-          image={originalHeaderImg}
-          croppedImageOverride={croppedHeaderImg ?? null}
-          onCropped={(cropped) =>
-            setWeeklyCroppedHeaderImage?.(weekNumber, cropped)
-          }
-        />
-      )}
+      <ImageCropping
+        aspect={getImageAspectRatio(size, template)}
+        index={weekNumber - 1}
+      />
 
       {/* reuse existing weekly components, hiding their own header */}
       {template === Templates.WeeklyVertical && (
