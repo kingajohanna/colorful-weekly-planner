@@ -2,6 +2,7 @@ export enum Templates {
   Monthly = "monthly",
   WeeklyHorizontal = "weekly-horizontal",
   WeeklyVertical = "weekly-vertical",
+  WeeklyVertical2Pages = "weekly-vertical-2-pages",
 }
 
 export enum Sizes {

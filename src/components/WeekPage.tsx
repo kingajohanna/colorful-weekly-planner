@@ -49,7 +49,8 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
       />
 
       {/* reuse existing weekly components, hiding their own header */}
-      {template === Templates.WeeklyVertical && (
+      {(template === Templates.WeeklyVertical ||
+        template === Templates.WeeklyVertical2Pages) && (
         <WeeklyVerticalView
           daysOverride={days}
           weekNumberOverride={weekNumber}
@@ -58,6 +59,7 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
           hideHeader
         />
       )}
+
       {template === Templates.WeeklyHorizontal && (
         <WeeklyHorizontalView
           daysOverride={days}

@@ -34,9 +34,9 @@ const MonthHeader: React.FC = () => {
   } = usePlannerContext();
 
   return (
-    <div className="border-b border-gray-200 pb-4 month-header print:hidden">
+    <div className="border-b border-gray-200 pb-4 mb-6 month-header print:hidden">
       <div
-        className={`flex items-center justify-between px-4 py-2 print:justify-center`}
+        className={`flex items-center justify-between px-4 py-2`}
         style={{ backgroundColor }}
       >
         <Button variant="outline" onClick={() => setMonth(currentMonth - 1)}>

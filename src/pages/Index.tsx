@@ -143,7 +143,10 @@ const PlannerApp = () => {
           <MonthHeader />
           <ImageCropping aspect={getImageAspectRatio(size, template)} />
           {template === Templates.Monthly && <MonthlyPlanner />}{" "}
-          {template === Templates.WeeklyVertical && <WeeklyVerticalView />}
+          {(template === Templates.WeeklyVertical ||
+            template === Templates.WeeklyVertical2Pages) && (
+            <WeeklyVerticalView />
+          )}
           {template === Templates.WeeklyHorizontal && <WeeklyHorizontalView />}
         </>
       )}

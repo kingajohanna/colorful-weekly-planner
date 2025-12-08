@@ -2,7 +2,11 @@ import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, isSameMonth, startOfMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
-import { ImagePrinting, Sizes } from "@/contexts/PlannerContext.types";
+import {
+  ImagePrinting,
+  Sizes,
+  Templates,
+} from "@/contexts/PlannerContext.types";
 
 type WeeklyVerticalViewProps = {
   daysOverride?: Date[];
@@ -32,6 +36,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     weekNumber,
     daysInSelectedWeek,
     imagePrinting,
+    template,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -59,8 +64,10 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
       return 135;
     } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
       return 125;
+    } else if (template === Templates.WeeklyVertical2Pages) {
+      return 230;
     } else {
-      return 145;
+      return 95;
     }
   };
 

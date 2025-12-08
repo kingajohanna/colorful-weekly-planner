@@ -46,10 +46,6 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     containerColor,
     setContainerColor,
 
-    template,
-
-    useImageBasedColor,
-    setUseImageBasedColor,
     customFont,
     setCustomFont,
     setCustomFontName,
@@ -61,44 +57,12 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     setSize,
     setImagePrinting,
     getCurrentImage,
+    size,
+    imagePrinting,
+    template,
   } = usePlannerContext();
 
   const fontInputRef = useRef<HTMLInputElement>(null);
-
-  // Automatically extract color when image changes and toggle is enabled
-  useEffect(() => {
-    if (useImageBasedColor) {
-      extractDominantColor(getCurrentImage())
-        .then((dominantColor) => {
-          setBackgroundColor(dominantColor);
-          // Automatically adjust title text color based on background brightness
-          const titleTextColor = getContrastingTextColor(dominantColor);
-          setFontColor(titleTextColor);
-          // Automatically adjust day box text color based on container color brightness
-          const dayBoxTextColor = getContrastingTextColor(containerColor);
-          setDayBoxFontColor(dayBoxTextColor);
-        })
-        .catch((error) => {
-          console.error("Failed to extract color from image:", error);
-        });
-    }
-  }, [
-    getCurrentImage,
-    useImageBasedColor,
-    setBackgroundColor,
-    setFontColor,
-    setDayBoxFontColor,
-    containerColor,
-  ]);
-
-  // Automatically adjust title text color when background color changes manually
-  useEffect(() => {
-    if (!useImageBasedColor) {
-      // Only auto-adjust if not using image-based color (to allow manual override)
-      const titleTextColor = getContrastingTextColor(backgroundColor);
-      setFontColor(titleTextColor);
-    }
-  }, [backgroundColor, useImageBasedColor, setFontColor]);
 
   // Automatically adjust day box text color when container color changes
   useEffect(() => {
@@ -197,7 +161,10 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
   return (
     <div className="flex items-center gap-4 print:hidden flex-wrap flex-col planner-selectors">
       <div className="flex items-center gap-6 p-4 w-[70%]">
-        <Select onValueChange={(value) => setTemplate(value as Templates)}>
+        <Select
+          onValueChange={(value) => setTemplate(value as Templates)}
+          value={template}
+        >
           <SelectTrigger>
             <SelectValue placeholder="Select a template…" />
           </SelectTrigger>
@@ -209,10 +176,13 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             <SelectItem value={Templates.WeeklyVertical}>
               Weekly vertical
             </SelectItem>
+            <SelectItem value={Templates.WeeklyVertical2Pages}>
+              Weekly vertical 2 pages
+            </SelectItem>
           </SelectContent>
         </Select>
 
-        <Select onValueChange={(value) => setSize(value as Sizes)}>
+        <Select onValueChange={(value) => setSize(value as Sizes)} value={size}>
           <SelectTrigger>
             <SelectValue placeholder="Select a size" />
           </SelectTrigger>
@@ -224,6 +194,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
 
         <Select
           onValueChange={(value) => setImagePrinting(value as ImagePrinting)}
+          value={imagePrinting}
         >
           <SelectTrigger>
             <SelectValue placeholder="Select a image printing" />
@@ -279,8 +250,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             {renderDropdownColorPicker(
               "Background Color",
               backgroundColor,
-              setBackgroundColor,
-              useImageBasedColor
+              setBackgroundColor
             )}
           </DropdownMenuContent>
         </DropdownMenu>

@@ -26,6 +26,7 @@ interface PlannerContextType {
 
   template?: Templates;
   setTemplate?: (template: Templates) => void;
+  isMonthly?: boolean;
   size?: Sizes;
   setSize?: (size: Sizes) => void;
   imagePrinting?: ImagePrinting;
@@ -54,8 +55,7 @@ interface PlannerContextType {
   setDayBoxBorderColor?: (color: string) => void;
   containerColor?: string;
   setContainerColor?: (color: string) => void;
-  useImageBasedColor?: boolean;
-  setUseImageBasedColor?: (use: boolean) => void;
+
   customFont?: string | null;
   setCustomFont?: (font: string | null) => void;
   customFontName?: string;
@@ -88,7 +88,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
   const [dayBoxFontColor, setDayBoxFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
-  const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
   const [customFont, setCustomFont] = useState<string | null>(null);
   const [customFontName, setCustomFontName] = useState<string>("Custom Font");
 
@@ -96,10 +95,6 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const [images, setImages] = useState<(string | null)[]>([]);
   const [croppedImages, setCroppedImages] = useState<(string | null)[]>([]);
-  const [currentImage, setCurrentImage] = useState<string | null>(null);
-  const [currentCroppedImage, setCurrentCroppedImage] = useState<string | null>(
-    null
-  );
 
   const [selectedWeekIndex, setSelectedWeekIndex] = useState<number>(0);
   const [weeksInMonth, setWeeksInMonth] = useState<Date[]>([]);
@@ -200,6 +195,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
     console.log("croppedImages", croppedImages);
   }, [images, croppedImages]);
 
+  const isMonthly = template === Templates.Monthly;
+
   return (
     <PlannerContext.Provider
       value={{
@@ -221,6 +218,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
 
         template,
         setTemplate,
+        isMonthly,
         size,
         setSize,
 
@@ -244,8 +242,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setDayBoxBorderColor,
         containerColor,
         setContainerColor,
-        useImageBasedColor,
-        setUseImageBasedColor,
+
         customFont,
         setCustomFont,
         customFontName,
