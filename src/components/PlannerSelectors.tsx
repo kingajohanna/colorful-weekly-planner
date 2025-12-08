@@ -325,25 +325,14 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           accept="image/*"
           onChange={handleImageUpload}
         />
-        {!showAllPages && (
-          <>
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Image className="h-4 w-4" />
-              Add Header Image
-            </Button>
-            <input
-              type="file"
-              ref={fontInputRef}
-              className="hidden"
-              accept=".woff,.woff2,.ttf,.otf"
-              onChange={handleFontUpload}
-            />
-          </>
-        )}
+
+        <input
+          type="file"
+          ref={fontInputRef}
+          className="hidden"
+          accept=".woff,.woff2,.ttf,.otf"
+          onChange={handleFontUpload}
+        />
         {customFont ? (
           <Button
             variant="outline"

@@ -1,7 +1,9 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
+import { ImagePrinting } from "@/contexts/PlannerContext.types";
 import { getCroppedImg } from "@/utils/image";
 import { useEffect, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
+import { Button } from "./ui/button";
 
 type Props = {
   aspect?: number;
@@ -21,6 +23,7 @@ export const ImageCropping: React.FC<Props> = ({
     backgroundColor,
     croppedHeaderImage,
     setCroppedHeaderImage,
+    imagePrinting,
   } = usePlannerContext();
 
   const effectiveSourceImage = image ?? headerImage ?? null;
@@ -64,6 +67,50 @@ export const ImageCropping: React.FC<Props> = ({
   };
 
   const coloredBackground = backgroundColor !== "#FFFFFF";
+
+  if (imagePrinting !== ImagePrinting.PrintWithImages) {
+    let width = "";
+    let height = "";
+    if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+      width = "15cm";
+      height = "10cm";
+    } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+      width = "17cm";
+      height = "11cm";
+    }
+
+    return (
+      <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
+        <div className="w-full flex items-center justify-center">
+          <div
+            className="border-2 border-dashed border-gray-400 flex items-center justify-center text-xs text-gray-600 bg-white print:border-none"
+            style={{
+              width: width,
+              height: height,
+            }}
+          >
+            <span className="print:hidden">
+              {height} x {width} image placeholder - glue your printed image
+              here
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!image) {
+    return (
+      <Button
+        variant="outline"
+        className="gap-2"
+        onClick={() => fileInputRef.current?.click()}
+      >
+        <Image className="h-4 w-4" />
+        Add Header Image
+      </Button>
+    );
+  }
 
   return (
     <>

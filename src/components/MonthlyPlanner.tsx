@@ -10,7 +10,7 @@ import {
   isSameMonth,
 } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
-import { Sizes } from "@/contexts/PlannerContext.types";
+import { ImagePrinting, Sizes } from "@/contexts/PlannerContext.types";
 
 type MonthlyPlannerProps = {
   monthIndexOverride?: number;
@@ -33,6 +33,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
     containerColor,
     size,
     customFont,
+    imagePrinting,
   } = usePlannerContext();
 
   const monthIndex = monthIndexOverride ?? currentMonth;
@@ -63,6 +64,18 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
       week = [];
     }
   });
+
+  const getGridHeight = () => {
+    if (size === Sizes.A3) {
+      return 600;
+    } else if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+      return 550;
+    } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+      return 510;
+    } else {
+      return 402;
+    }
+  };
 
   return (
     <div
@@ -114,7 +127,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                     !isSameMonth(day, monthStart) ? "opacity-50" : ""
                   }`}
                   style={{
-                    height: (size === Sizes.A3 ? 600 : 402) / weeks.length,
+                    height: getGridHeight() / weeks.length,
                     borderColor: dayBoxBorderColor,
                   }}
                 >

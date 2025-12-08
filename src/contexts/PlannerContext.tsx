@@ -8,6 +8,7 @@ import {
   eachDayOfInterval,
 } from "date-fns";
 import { calculateWeekNumber } from "@/utils/week";
+import { ImagePrinting, Sizes, Templates } from "./PlannerContext.types";
 
 interface PlannerContextType {
   currentMonth: number;
@@ -23,12 +24,12 @@ interface PlannerContextType {
   daysInSelectedWeek?: Date[];
   setDaysInSelectedWeek?: (days: Date[]) => void;
 
-  isMonthlyView: boolean;
-  setIsMonthlyView: (isMonthly: boolean) => void;
-  printedA3?: boolean;
-  setPrintedA3?: (isPrinted: boolean) => void;
-  isVertical?: boolean;
-  setIsVertical?: (isVertical: boolean) => void;
+  template?: Templates;
+  setTemplate?: (template: Templates) => void;
+  size?: Sizes;
+  setSize?: (size: Sizes) => void;
+  imagePrinting?: ImagePrinting;
+  setImagePrinting?: (imagePrinting: ImagePrinting) => void;
 
   showAllPages?: boolean;
   setShowAllPages?: (show: boolean) => void;
@@ -91,18 +92,21 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const today = new Date();
+  const [template, setTemplate] = useState<Templates>(Templates.Monthly);
+  const [size, setSize] = useState<Sizes>(Sizes.A4);
+  const [imagePrinting, setImagePrinting] = useState<ImagePrinting>(
+    ImagePrinting.PrintWithImages
+  );
+
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [backgroundColor, setBackgroundColor] = useState<string>("#FFFFFF");
   const [fontColor, setFontColor] = useState<string>("#1E3A5F");
   const [dayBoxFontColor, setDayBoxFontColor] = useState<string>("#1E3A5F");
   const [containerColor, setContainerColor] = useState<string>("#FFFFFF");
-  const [isMonthlyView, setIsMonthlyView] = useState<boolean>(false);
-  const [printedA3, setPrintedA3] = useState<boolean>(false);
   const [useImageBasedColor, setUseImageBasedColor] = useState<boolean>(false);
   const [customFont, setCustomFont] = useState<string | null>(null);
   const [customFontName, setCustomFontName] = useState<string>("Custom Font");
-  const [isVertical, setIsVertical] = useState<boolean>(false);
 
   const [showAllPages, setShowAllPages] = useState<boolean>(false);
 
@@ -313,14 +317,16 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         daysInSelectedWeek,
         setDaysInSelectedWeek,
 
-        isMonthlyView,
-        setIsMonthlyView,
-        printedA3,
-        setPrintedA3,
-        isVertical,
-        setIsVertical,
         showAllPages,
         setShowAllPages,
+
+        template,
+        setTemplate,
+        size,
+        setSize,
+
+        imagePrinting,
+        setImagePrinting,
 
         headerImage,
         setHeaderImage,

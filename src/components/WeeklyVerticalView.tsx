@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from "react";
 import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, isSameMonth, startOfMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
-import { Sizes } from "@/contexts/PlannerContext.types";
+import { ImagePrinting, Sizes } from "@/contexts/PlannerContext.types";
 
 type WeeklyVerticalViewProps = {
   daysOverride?: Date[];
@@ -31,6 +31,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     customFont,
     weekNumber,
     daysInSelectedWeek,
+    imagePrinting,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -50,6 +51,18 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
   useEffect(() => {
     textareaRefs.current = textareaRefs.current.slice(0, monthNames.length);
   }, [daysInSelectedWeek]);
+
+  const getGridHeight = () => {
+    if (size === Sizes.A3) {
+      return 225;
+    } else if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+      return 135;
+    } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+      return 125;
+    } else {
+      return 145;
+    }
+  };
 
   return (
     <div
@@ -93,7 +106,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                   !isSameMonth(day, monthStart) ? "opacity-50" : ""
                 }`}
                 style={{
-                  height: size === Sizes.A3 ? 145 : 225,
+                  height: getGridHeight(),
                   backgroundColor: containerColor,
                   borderColor: dayBoxBorderColor,
                 }}
