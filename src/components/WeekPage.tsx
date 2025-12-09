@@ -30,7 +30,7 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
   const weekLabel = `${monthNames[labelMonthIndex]} ${year} – ${weekNumber}. hét`;
 
   return (
-    <div className="mb-8">
+    <div className="mb-8 weekly-planner-page print:mb-0">
       {/* per-page header + add image button */}
       <div className="flex items-center justify-between px-4 pt-4 print:hidden">
         <span
@@ -56,7 +56,6 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
           weekNumberOverride={weekNumber}
           monthIndexOverride={labelMonthIndex}
           yearOverride={year}
-          hideHeader
         />
       )}
 
@@ -66,7 +65,6 @@ export const WeekPage: React.FC<WeekPageProps> = ({ year, weekStart }) => {
           weekNumberOverride={weekNumber}
           monthIndexOverride={labelMonthIndex}
           yearOverride={year}
-          hideHeader
         />
       )}
     </div>

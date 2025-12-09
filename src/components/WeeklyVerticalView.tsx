@@ -58,14 +58,18 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
   }, [daysInSelectedWeek]);
 
   const getGridHeight = () => {
-    if (size === Sizes.A3) {
-      return 225;
+    if (template === Templates.WeeklyVertical2Pages) {
+      if (size === Sizes.A3) {
+        return 330;
+      } else {
+        return 225;
+      }
+    } else if (size === Sizes.A3) {
+      return 145;
     } else if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
-      return 135;
+      return 132;
     } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
-      return 125;
-    } else if (template === Templates.WeeklyVertical2Pages) {
-      return 230;
+      return 122;
     } else {
       return 95;
     }
@@ -73,11 +77,11 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
 
   return (
     <div
-      className={`flex flex-col ${customFont ? "planner-font" : ""}`}
+      className={`flex flex-col ${customFont ? "planner-font" : ""} `}
       style={{ backgroundColor }}
     >
       {/* Weekly planner grid */}
-      <div className="rounded-lgflex flex-col">
+      <div className="rounded-lgflex flex-col pt-4">
         {!hideHeader && (
           <div
             className={`flex flex-col items-center justify-between mt-2 rounded-lg `}

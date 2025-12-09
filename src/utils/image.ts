@@ -3,7 +3,11 @@ import { Area } from "react-easy-crop";
 
 export const getImageAspectRatio = (size: Sizes, template?: Templates) => {
   if (template === Templates.WeeklyVertical2Pages) {
-    return 2 / 3;
+    if (size === Sizes.A3) {
+      return 2 / 3;
+    } else {
+      return 2 / 3;
+    }
   } else {
     return 4 / 3;
   }

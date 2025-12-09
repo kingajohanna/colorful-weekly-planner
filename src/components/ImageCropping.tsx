@@ -1,5 +1,9 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { ImagePrinting, Templates } from "@/contexts/PlannerContext.types";
+import {
+  ImagePrinting,
+  Sizes,
+  Templates,
+} from "@/contexts/PlannerContext.types";
 import { getCroppedImg } from "@/utils/image";
 import { useEffect, useRef, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
@@ -21,6 +25,8 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
     setCroppedImage,
     getCurrentImage,
     getCurrentCroppedImage,
+    template,
+    size,
   } = usePlannerContext();
 
   const [cropToggle, setCropToggle] = useState(false);
@@ -48,6 +54,8 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
   };
 
   const coloredBackground = backgroundColor !== "#FFFFFF";
+  const isA3WeeklyVertical2Pages =
+    size === Sizes.A3 && template === Templates.WeeklyVertical2Pages;
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -65,16 +73,35 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
   if (imagePrinting !== ImagePrinting.PrintWithImages) {
     let width = "";
     let height = "";
-    if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
-      width = "15cm";
-      height = "10cm";
-    } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
-      width = "17cm";
-      height = "11cm";
+    if (template === Templates.WeeklyVertical2Pages) {
+      if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+        width = "10cm";
+        height = "15cm";
+      } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+        width = "17cm";
+        height = "11cm";
+      }
+    } else {
+      if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+        width = "15cm";
+        height = "10cm";
+      } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+        width = "17cm";
+        height = "11cm";
+      }
     }
 
+    const addPageBreak = template === Templates.WeeklyVertical2Pages;
+
     return (
-      <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
+      <div
+        className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}
+        style={
+          addPageBreak
+            ? { pageBreakAfter: "always", breakAfter: "page" }
+            : undefined
+        }
+      >
         <div className="w-full flex items-center justify-center">
           <div
             className="border-2 border-dashed border-gray-400 flex items-center justify-center text-xs text-gray-600 bg-white print:border-none"
@@ -95,19 +122,21 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
 
   if (!currentImage) {
     return (
-      <div className="m-6 flex items-center justify-center">
+      <div className="m-6 flex items-center justify-center print:hidden">
         <input
           type="file"
           ref={fileInputRef}
           className="hidden"
           accept="image/*"
           onChange={handleImageUpload}
+          data-testid="add-header-image-input"
         />
 
         <Button
           variant="outline"
           className="gap-2"
           onClick={() => fileInputRef.current?.click()}
+          data-testid="add-header-image-button"
         >
           <Image className="h-4 w-4" />
           Add Header Image
@@ -119,7 +148,10 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
   return (
     <>
       {currentImage && (
-        <div className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}>
+        <div
+          className={`mr-4 ml-4 ${coloredBackground ? "pt-8" : ""}`}
+          data-testid="header-image-container"
+        >
           {cropToggle ? (
             <div style={{ position: "relative", height: "500px" }}>
               <Cropper
@@ -139,7 +171,11 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
               style={{
                 position: "relative",
                 width: "100%",
-                paddingTop: `${(1 / aspect) * 100}%`,
+                // Keep 2/3 crop aspect, but clamp the rendered height on A3 weekly 2-page
+                // so the image doesn't grow taller than the page.
+                paddingTop: `${
+                  isA3WeeklyVertical2Pages ? 148 : (1 / aspect) * 100
+                }%`,
               }}
               className="relative rounded-lg overflow-hidden"
               onClick={() => setCropToggle(true)}
@@ -157,7 +193,7 @@ export const ImageCropping: React.FC<Props> = ({ aspect = 16 / 9, index }) => {
         {cropToggle && (
           <button
             onClick={onCrop}
-            className="bg-blue-500 text-white px-4 py-2 rounded max-w-xs ali"
+            className="bg-blue-500 text-white px-4 py-2 rounded max-w-xs "
           >
             Crop
           </button>

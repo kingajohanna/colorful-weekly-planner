@@ -67,13 +67,46 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
 
   const getGridHeight = () => {
     if (size === Sizes.A3) {
-      return 600;
-    } else if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
-      return 550;
-    } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
-      return 510;
+      if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+        return 650;
+      } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+        return 610;
+      } else {
+        return 610;
+      }
     } else {
-      return 402;
+      if (imagePrinting === ImagePrinting.PlaceholderFor10x15) {
+        return 555;
+      } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
+        return 517;
+      } else {
+        return 402;
+      }
+    }
+  };
+
+  const renderNotes = () => {
+    if (imagePrinting === ImagePrinting.PrintWithImages || size === Sizes.A4) {
+      return null;
+    } else {
+      return (
+        <div
+          className="flex flex-col rounded-lg border border-gray-200 overflow-hidden h-[350px] mt-2"
+          style={{
+            backgroundColor: containerColor,
+            borderColor: dayBoxBorderColor,
+          }}
+        >
+          <div className="p-2">
+            <span
+              className={`text-m font-bold ${customFont ? "planner-font" : ""}`}
+              style={{ color: dayBoxFontColor }}
+            >
+              JEGYZETEK:
+            </span>
+          </div>
+        </div>
+      );
     }
   };
 
@@ -147,6 +180,8 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
             )}
           </div>
         </div>
+
+        {renderNotes()}
       </div>
     </div>
   );

@@ -165,30 +165,48 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           onValueChange={(value) => setTemplate(value as Templates)}
           value={template}
         >
-          <SelectTrigger>
+          <SelectTrigger data-testid="template-select-trigger">
             <SelectValue placeholder="Select a template…" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={Templates.Monthly}>Monthly</SelectItem>
-            <SelectItem value={Templates.WeeklyHorizontal}>
+            <SelectItem
+              value={Templates.Monthly}
+              data-testid="template-option-monthly"
+            >
+              Monthly
+            </SelectItem>
+            <SelectItem
+              value={Templates.WeeklyHorizontal}
+              data-testid="template-option-weekly-horizontal"
+            >
               Weekly horizontal
             </SelectItem>
-            <SelectItem value={Templates.WeeklyVertical}>
+            <SelectItem
+              value={Templates.WeeklyVertical}
+              data-testid="template-option-weekly-vertical"
+            >
               Weekly vertical
             </SelectItem>
-            <SelectItem value={Templates.WeeklyVertical2Pages}>
+            <SelectItem
+              value={Templates.WeeklyVertical2Pages}
+              data-testid="template-option-weekly-vertical-2-pages"
+            >
               Weekly vertical 2 pages
             </SelectItem>
           </SelectContent>
         </Select>
 
         <Select onValueChange={(value) => setSize(value as Sizes)} value={size}>
-          <SelectTrigger>
+          <SelectTrigger data-testid="size-select-trigger">
             <SelectValue placeholder="Select a size" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={Sizes.A4}>A4</SelectItem>
-            <SelectItem value={Sizes.A3}>A3</SelectItem>
+            <SelectItem value={Sizes.A4} data-testid="size-option-a4">
+              A4
+            </SelectItem>
+            <SelectItem value={Sizes.A3} data-testid="size-option-a3">
+              A3
+            </SelectItem>
           </SelectContent>
         </Select>
 
@@ -196,17 +214,26 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           onValueChange={(value) => setImagePrinting(value as ImagePrinting)}
           value={imagePrinting}
         >
-          <SelectTrigger>
+          <SelectTrigger data-testid="image-printing-select-trigger">
             <SelectValue placeholder="Select a image printing" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ImagePrinting.PrintWithImages}>
+            <SelectItem
+              value={ImagePrinting.PrintWithImages}
+              data-testid="image-printing-option-print-with-images"
+            >
               Print with images
             </SelectItem>
-            <SelectItem value={ImagePrinting.PlaceholderFor10x15}>
+            <SelectItem
+              value={ImagePrinting.PlaceholderFor10x15}
+              data-testid="image-printing-option-placeholder-10x15"
+            >
               Placeholder for 10x15
             </SelectItem>
-            <SelectItem value={ImagePrinting.PlaceholderFor11x17}>
+            <SelectItem
+              value={ImagePrinting.PlaceholderFor11x17}
+              data-testid="image-printing-option-placeholder-11x17"
+            >
               Placeholder for 11x17
             </SelectItem>
           </SelectContent>
@@ -299,7 +326,12 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           </Button>
         )}
 
-        <Button variant="outline" className="gap-2" onClick={handlePrint}>
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={handlePrint}
+          data-testid="print-preview-button"
+        >
           <Printer className="h-4 w-4" />
           Print
         </Button>

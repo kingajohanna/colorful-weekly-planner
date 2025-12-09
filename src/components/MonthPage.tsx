@@ -13,7 +13,7 @@ export const MonthPage: React.FC<MonthPageProps> = ({ year, monthIndex }) => {
   const { fontColor, customFont } = usePlannerContext();
 
   return (
-    <div className="mb-8 monthly-planner-wrapper">
+    <div className="mb-8 monthly-planner-wrapper print:mb-0">
       <div className="flex items-center justify-between px-4 pt-4 print:hidden">
         <span
           className={`text-lg font-semibold ${

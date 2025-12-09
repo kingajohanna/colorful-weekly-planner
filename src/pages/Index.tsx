@@ -100,6 +100,17 @@ const PlannerApp = () => {
           page-break-inside: avoid !important;
           break-inside: avoid !important;
         }
+        /* Ensure each weekly planner page prints on a single page */
+        .weekly-planner-page {
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+          page-break-after: always !important;
+          break-after: page !important;
+        }
+        .weekly-planner-page:last-child {
+          page-break-after: auto !important;
+          break-after: auto !important;
+        }
       }
     `;
     document.head.appendChild(style);
@@ -121,6 +132,7 @@ const PlannerApp = () => {
 
   return (
     <div
+      data-testid="app-root"
       className={`min-h-screen`}
       style={
         backgroundColor !== "#FFFFFF"
