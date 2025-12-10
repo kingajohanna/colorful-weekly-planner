@@ -7,7 +7,7 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   // IMPORTANT: set the correct base path for GitHub Pages
   // Replace "colorful-weekly-planner" with your repo name if different
-  base: "/",
+  base: mode === "production" ? "/colorful-weekly-planner/" : "/",
   server: {
     host: "::",
     port: 8080,
