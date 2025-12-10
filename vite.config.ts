@@ -6,8 +6,8 @@ import { componentTagger } from "lovable-tagger";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   // IMPORTANT: set the correct base path for GitHub Pages
-  // Replace "colorful-weekly-planner" with your repo name if different
-  base: "",
+  // In dev we keep it as "/", in production we use the repo name
+  base: mode === "production" ? "/colorful-weekly-planner/" : "/",
   server: {
     host: "::",
     port: 8080,
