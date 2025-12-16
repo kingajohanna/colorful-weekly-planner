@@ -34,6 +34,8 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
     size,
     customFont,
     imagePrinting,
+    holidays,
+    holidayColor,
   } = usePlannerContext();
 
   const monthIndex = monthIndexOverride ?? currentMonth;
@@ -64,6 +66,12 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
       week = [];
     }
   });
+
+  const getHolidayForDay = (day: Date) => {
+    if (!holidays) return undefined;
+    const key = format(day, "yyyy-MM-dd");
+    return holidays.find((h) => h.date === key);
+  };
 
   const getGridHeight = () => {
     if (size === Sizes.A3) {
@@ -153,30 +161,40 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
           {/* Calendar days */}
           <div className="grid grid-cols-7">
             {weeks.map((week, weekIndex) =>
-              week.map((day, dayIndex) => (
-                <div
-                  key={`${weekIndex}-${dayIndex}`}
-                  className={`border border-gray-200 p-1 pl-2 ${
-                    !isSameMonth(day, monthStart) ? "opacity-50" : ""
-                  }`}
-                  style={{
-                    height: getGridHeight() / weeks.length,
-                    borderColor: dayBoxBorderColor,
-                  }}
-                >
-                  <div className="flex justify-between">
-                    <span
-                      className={customFont ? "planner-font" : ""}
-                      style={{
-                        color: dayBoxFontColor,
-                        fontSize: size === Sizes.A3 ? "1rem" : "0.8rem",
-                      }}
-                    >
-                      {format(day, "d")}
-                    </span>
+              week.map((day, dayIndex) => {
+                const holiday = getHolidayForDay(day);
+
+                return (
+                  <div
+                    key={`${weekIndex}-${dayIndex}`}
+                    className={`border border-gray-200 p-1 pl-2 ${
+                      !isSameMonth(day, monthStart) ? "opacity-50" : ""
+                    }`}
+                    style={{
+                      height: getGridHeight() / weeks.length,
+                      borderColor: dayBoxBorderColor,
+                      backgroundColor: holiday ? holidayColor : containerColor,
+                    }}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span
+                        className={customFont ? "planner-font" : ""}
+                        style={{
+                          color: dayBoxFontColor,
+                          fontSize: size === Sizes.A3 ? "1rem" : "0.8rem",
+                        }}
+                      >
+                        {format(day, "d")}
+                      </span>
+                      {holiday?.emoji && (
+                        <span className="ml-1 text-base leading-none">
+                          {holiday.emoji}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

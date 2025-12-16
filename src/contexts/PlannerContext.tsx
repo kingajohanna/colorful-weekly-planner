@@ -8,7 +8,12 @@ import {
   eachDayOfInterval,
 } from "date-fns";
 import { calculateWeekNumber } from "@/utils/week";
-import { ImagePrinting, Sizes, Templates } from "./PlannerContext.types";
+import {
+  Holiday,
+  ImagePrinting,
+  Sizes,
+  Templates,
+} from "./PlannerContext.types";
 
 interface PlannerContextType {
   currentMonth: number;
@@ -60,6 +65,19 @@ interface PlannerContextType {
   setCustomFont?: (font: string | null) => void;
   customFontName?: string;
   setCustomFontName?: (name: string) => void;
+
+  /**
+   * List of user-configured holidays that should be highlighted
+   * in the currently visible planner pages.
+   */
+  holidays: Holiday[];
+  setHolidays: React.Dispatch<React.SetStateAction<Holiday[]>>;
+
+  /**
+   * Color used to highlight holiday days in the planner views.
+   */
+  holidayColor: string;
+  setHolidayColor: (color: string) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -101,6 +119,9 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [weekNumber, setWeekNumber] = useState<number>(0);
   const [daysInSelectedWeek, setDaysInSelectedWeek] = useState<Date[]>([]);
   const [dayBoxBorderColor, setDayBoxBorderColor] = useState<string>("#E5E7EB");
+
+  const [holidays, setHolidays] = useState<Holiday[]>([]);
+  const [holidayColor, setHolidayColor] = useState<string>("#FFCDD2");
 
   // Calculate weeks in month and update week number when month/year changes
   useEffect(() => {
@@ -247,6 +268,11 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setCustomFont,
         customFontName,
         setCustomFontName,
+
+        holidays,
+        setHolidays,
+        holidayColor,
+        setHolidayColor,
       }}
     >
       {children}

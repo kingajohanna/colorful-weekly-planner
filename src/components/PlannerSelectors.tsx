@@ -1,5 +1,5 @@
 import { usePlannerContext } from "@/contexts/PlannerContext";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Image, Printer, Type } from "lucide-react";
@@ -27,6 +27,17 @@ import {
   Sizes,
   Templates,
 } from "../contexts/PlannerContext.types";
+import { Calendar } from "./ui/calendar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import { Input } from "./ui/input";
+import { format } from "date-fns";
+import { getHungarianHolidays } from "@/utils/bankholidays";
 
 type PlannerSelectorsProps = {
   onPrintFullYearMonths?: () => void;
@@ -60,7 +71,17 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     size,
     imagePrinting,
     template,
+    holidays,
+    setHolidays,
+    holidayColor,
+    setHolidayColor,
   } = usePlannerContext();
+
+  const [selectedHolidayDate, setSelectedHolidayDate] = useState<
+    Date | undefined
+  >();
+  const [holidayEmoji, setHolidayEmoji] = useState<string>("🎉");
+  const [isExtraWorkDay, setIsExtraWorkDay] = useState<boolean>(false);
 
   const fontInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,6 +151,35 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleAddHoliday = () => {
+    if (!selectedHolidayDate || !setHolidays) return;
+
+    const dateKey = format(selectedHolidayDate, "yyyy-MM-dd");
+    const trimmedEmoji = holidayEmoji.trim();
+
+    setHolidays((prev) => {
+      const filtered = prev.filter((h) => h.date !== dateKey);
+      return [
+        ...filtered,
+        {
+          date: dateKey,
+          emoji: trimmedEmoji || undefined,
+        },
+      ].sort((a, b) => a.date.localeCompare(b.date));
+    });
+  };
+
+  const handleRemoveHoliday = (dateKey: string) => {
+    if (!setHolidays) return;
+    setHolidays((prev) => prev.filter((h) => h.date !== dateKey));
+  };
+
+  const handleUseHungarianHolidays = () => {
+    setHolidays(
+      getHungarianHolidays(showAllPages ? new Date().getFullYear() : year)
+    );
   };
 
   const renderDropdownColorPicker = (
@@ -258,6 +308,11 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
               setDayBoxBorderColor || (() => {}),
               false
             )}
+            {renderDropdownColorPicker(
+              "Holiday Color",
+              holidayColor,
+              setHolidayColor
+            )}
             <DropdownMenuItem onClick={() => resetColors()}>
               Reset colors
             </DropdownMenuItem>
@@ -335,6 +390,114 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           <Printer className="h-4 w-4" />
           Print
         </Button>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              Bank holidays
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Manage bank holidays</DialogTitle>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="space-y-2 flex items-center flex-col">
+                <p className="text-sm text-muted-foreground">
+                  Choose one or more dates to mark as holidays. Optional emoji
+                  will be shown next to the day number.
+                </p>
+                <Calendar
+                  mode="single"
+                  selected={selectedHolidayDate}
+                  onSelect={setSelectedHolidayDate}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">
+                  Emoji for selected day (optional)
+                </label>
+                <Input
+                  value={holidayEmoji}
+                  onChange={(e) => setHolidayEmoji(e.target.value)}
+                  placeholder="e.g. 🎉"
+                  maxLength={8}
+                />
+              </div>
+
+              <div className="space-x-2 flex items-center">
+                <label className="text-sm font-medium">
+                  Is this a extra work day?
+                </label>
+                <Switch
+                  className="print:hidden"
+                  checked={isExtraWorkDay || false}
+                  onCheckedChange={(checked) => setIsExtraWorkDay(checked)}
+                />
+              </div>
+
+              <div className="flex justify-between">
+                <Button variant="default" onClick={handleUseHungarianHolidays}>
+                  Use Hungarian holidays
+                </Button>
+
+                <Button
+                  variant="default"
+                  onClick={handleAddHoliday}
+                  disabled={!selectedHolidayDate}
+                >
+                  Add / update holiday
+                </Button>
+              </div>
+
+              {holidays && holidays.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold">
+                      Configured holidays
+                    </h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setHolidays([])}
+                    >
+                      Remove all
+                    </Button>
+                  </div>
+
+                  <ul className="max-h-40 overflow-auto space-y-1 text-sm">
+                    {holidays.map((holiday) => (
+                      <li
+                        key={holiday.date}
+                        className="flex items-center justify-between gap-2 border rounded px-2 py-1"
+                      >
+                        <div
+                          onClick={() => {
+                            setSelectedHolidayDate(new Date(holiday.date));
+                            setHolidayEmoji(holiday.emoji || "");
+                            setIsExtraWorkDay(holiday.isExtraWorkDay || false);
+                          }}
+                        >
+                          {holiday.date}
+                          {holiday.emoji ? ` – ${holiday.emoji}` : ""}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleRemoveHoliday(holiday.date)}
+                        >
+                          Remove
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

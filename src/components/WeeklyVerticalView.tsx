@@ -37,6 +37,8 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     daysInSelectedWeek,
     imagePrinting,
     template,
+    holidays,
+    holidayColor,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -108,6 +110,8 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
           {/* Days of the week */}
           {days.map((day, index) => {
             const dayNumber = format(day, "d");
+            const key = format(day, "yyyy-MM-dd");
+            const holiday = holidays?.find((h) => h.date === key);
             console.log(day);
 
             return (
@@ -122,7 +126,12 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                   borderColor: dayBoxBorderColor,
                 }}
               >
-                <div className="flex justify-between items-center p-2 ">
+                <div
+                  className="flex justify-between items-center p-2 "
+                  style={{
+                    backgroundColor: holiday ? holidayColor : containerColor,
+                  }}
+                >
                   <span
                     className={`text-m font-bold ${
                       customFont ? "planner-font" : ""
@@ -142,6 +151,11 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                       {dayNumber}
                     </span>
                   </div>
+                  {holiday?.emoji && (
+                    <span className="ml-2 text-base leading-none">
+                      {holiday.emoji}
+                    </span>
+                  )}
                 </div>
               </div>
             );
