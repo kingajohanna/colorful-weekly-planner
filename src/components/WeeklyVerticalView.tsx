@@ -7,6 +7,7 @@ import {
   Sizes,
   Templates,
 } from "@/contexts/PlannerContext.types";
+import { getEmojiImageUrl } from "@/utils/emoji";
 
 type WeeklyVerticalViewProps = {
   daysOverride?: Date[];
@@ -39,6 +40,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     template,
     holidays,
     holidayColor,
+    extraWorkDayColor,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -94,7 +96,12 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                 size === Sizes.A3 ? "text-2xl" : "text-3xl"
               } font-bold tracking-tighter ${customFont ? "planner-font" : ""}`}
             >
+              {!isSameMonth(days[0], monthStart) &&
+                `${monthNames[monthIndex === 0 ? 11 : monthIndex - 1]} / `}
               {monthNames[monthIndex]}
+
+              {!isSameMonth(days[6], monthStart) &&
+                ` / ${monthNames[monthIndex === 11 ? 0 : monthIndex + 1]}`}
             </div>
             <div
               className={`${size === Sizes.A3 ? "text-xl" : "text-2xl"}mt-2 ${
@@ -112,14 +119,12 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
             const dayNumber = format(day, "d");
             const key = format(day, "yyyy-MM-dd");
             const holiday = holidays?.find((h) => h.date === key);
-            console.log(day);
+            const emojiUrl = holiday?.emoji && getEmojiImageUrl(holiday.emoji);
 
             return (
               <div
                 key={index}
-                className={`flex flex-col  rounded-lg border border-gray-200 overflow-hidden ${
-                  !isSameMonth(day, monthStart) ? "opacity-50" : ""
-                }`}
+                className={`flex flex-col  rounded-lg border border-gray-200 overflow-hidden `}
                 style={{
                   height: getGridHeight(),
                   backgroundColor: containerColor,
@@ -129,17 +134,29 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                 <div
                   className="flex justify-between items-center p-2 "
                   style={{
-                    backgroundColor: holiday ? holidayColor : containerColor,
+                    backgroundColor: holiday
+                      ? holiday.isExtraWorkDay
+                        ? extraWorkDayColor
+                        : holidayColor
+                      : containerColor,
                   }}
                 >
                   <span
-                    className={`text-m font-bold ${
+                    className={`text-m font-bold flex items-center ${
                       customFont ? "planner-font" : ""
                     }`}
                     style={{ color: dayBoxFontColor }}
                   >
                     {weekdays[index]}
+                    {emojiUrl && (
+                      <img
+                        src={emojiUrl}
+                        alt={holiday?.emoji}
+                        className="ml-1 h-4 w-4 inline-block align-middle"
+                      />
+                    )}
                   </span>
+
                   <div
                     className="border w-6 h-6 flex items-center justify-center rounded"
                     style={{ borderColor: dayBoxFontColor }}
@@ -151,11 +168,6 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                       {dayNumber}
                     </span>
                   </div>
-                  {holiday?.emoji && (
-                    <span className="ml-2 text-base leading-none">
-                      {holiday.emoji}
-                    </span>
-                  )}
                 </div>
               </div>
             );

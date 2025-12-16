@@ -146,9 +146,9 @@ const PlannerApp = () => {
       />
       {showAllPages ? (
         template === Templates.Monthly ? (
-          <FullYearMonthlyPrintView year={currentYear + 1} />
+          <FullYearMonthlyPrintView year={currentYear} />
         ) : (
-          <FullYearWeeklyPrintView year={currentYear + 1} />
+          <FullYearWeeklyPrintView year={currentYear} />
         )
       ) : (
         <>

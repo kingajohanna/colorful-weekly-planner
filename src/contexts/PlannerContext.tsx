@@ -78,6 +78,8 @@ interface PlannerContextType {
    */
   holidayColor: string;
   setHolidayColor: (color: string) => void;
+  extraWorkDayColor: string;
+  setExtraWorkDayColor: (color: string) => void;
 }
 
 const PlannerContext = createContext<PlannerContextType | undefined>(undefined);
@@ -122,6 +124,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const [holidays, setHolidays] = useState<Holiday[]>([]);
   const [holidayColor, setHolidayColor] = useState<string>("#FFCDD2");
+  const [extraWorkDayColor, setExtraWorkDayColor] = useState<string>("#FFCDD2");
 
   // Calculate weeks in month and update week number when month/year changes
   useEffect(() => {
@@ -164,17 +167,13 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
   const setMonth = (month: number) => {
     if (month < 0) {
       setCurrentMonth(11);
-      setYear(currentYear - 1);
+      setCurrentYear(currentYear - 1);
     } else if (month > 11) {
       setCurrentMonth(0);
-      setYear(currentYear + 1);
+      setCurrentYear(currentYear + 1);
     } else {
       setCurrentMonth(month);
     }
-  };
-
-  const setYear = (year: number) => {
-    setCurrentYear(year);
   };
 
   const setImage = (image: string | null, index?: number) => {
@@ -224,7 +223,7 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         currentMonth,
         currentYear,
         setMonth,
-        setYear,
+        setYear: setCurrentYear,
         selectedWeekIndex,
         setSelectedWeekIndex,
         weeksInMonth,
@@ -273,6 +272,8 @@ export const PlannerProvider: React.FC<{ children: React.ReactNode }> = ({
         setHolidays,
         holidayColor,
         setHolidayColor,
+        extraWorkDayColor,
+        setExtraWorkDayColor,
       }}
     >
       {children}

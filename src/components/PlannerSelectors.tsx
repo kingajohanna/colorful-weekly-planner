@@ -2,7 +2,7 @@ import { usePlannerContext } from "@/contexts/PlannerContext";
 import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Image, Printer, Type } from "lucide-react";
+import { ArrowLeft, ArrowRight, Image, Printer, Type } from "lucide-react";
 import {
   extractDominantColor,
   getContrastingTextColor,
@@ -46,6 +46,8 @@ type PlannerSelectorsProps = {
 
 const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
   const {
+    currentYear,
+    setYear,
     backgroundColor,
     setBackgroundColor,
     fontColor,
@@ -75,6 +77,8 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     setHolidays,
     holidayColor,
     setHolidayColor,
+    extraWorkDayColor,
+    setExtraWorkDayColor,
   } = usePlannerContext();
 
   const [selectedHolidayDate, setSelectedHolidayDate] = useState<
@@ -166,6 +170,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
         {
           date: dateKey,
           emoji: trimmedEmoji || undefined,
+          isExtraWorkDay: isExtraWorkDay || false,
         },
       ].sort((a, b) => a.date.localeCompare(b.date));
     });
@@ -177,9 +182,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
   };
 
   const handleUseHungarianHolidays = () => {
-    setHolidays(
-      getHungarianHolidays(showAllPages ? new Date().getFullYear() : year)
-    );
+    setHolidays(getHungarianHolidays(currentYear));
   };
 
   const renderDropdownColorPicker = (
@@ -312,6 +315,11 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
               "Holiday Color",
               holidayColor,
               setHolidayColor
+            )}
+            {renderDropdownColorPicker(
+              "Extra Work Day Color",
+              extraWorkDayColor,
+              setExtraWorkDayColor
             )}
             <DropdownMenuItem onClick={() => resetColors()}>
               Reset colors
@@ -498,6 +506,25 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             </div>
           </DialogContent>
         </Dialog>
+      </div>
+      <div className="flex items-center gap-2 print:hidden">
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={() => setYear(currentYear - 1)}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Previous year
+        </Button>
+        <span className="text-lg font-semibold">{currentYear}</span>
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={() => setYear(currentYear + 1)}
+        >
+          <ArrowRight className="h-4 w-4" />
+          Next year
+        </Button>
       </div>
     </div>
   );

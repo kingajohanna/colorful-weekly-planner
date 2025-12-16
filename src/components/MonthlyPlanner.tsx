@@ -11,6 +11,7 @@ import {
 } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 import { ImagePrinting, Sizes } from "@/contexts/PlannerContext.types";
+import { getEmojiImageUrl } from "@/utils/emoji";
 
 type MonthlyPlannerProps = {
   monthIndexOverride?: number;
@@ -163,6 +164,8 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
             {weeks.map((week, weekIndex) =>
               week.map((day, dayIndex) => {
                 const holiday = getHolidayForDay(day);
+                const emojiUrl =
+                  holiday?.emoji && getEmojiImageUrl(holiday.emoji);
 
                 return (
                   <div
@@ -186,10 +189,12 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                       >
                         {format(day, "d")}
                       </span>
-                      {holiday?.emoji && (
-                        <span className="ml-1 text-base leading-none">
-                          {holiday.emoji}
-                        </span>
+                      {emojiUrl && (
+                        <img
+                          src={emojiUrl}
+                          alt={holiday?.emoji}
+                          className="ml-1 h-4 w-4 inline-block align-middle"
+                        />
                       )}
                     </div>
                   </div>

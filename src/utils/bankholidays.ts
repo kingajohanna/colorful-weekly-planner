@@ -1,4 +1,5 @@
 import { Holiday } from "@/contexts/PlannerContext.types";
+import { addDays, format, getDay, parseISO } from "date-fns";
 
 export function getHungarianHolidays(year: number): Holiday[] {
   // --- Easter calculation (Gregorian) ---
@@ -22,19 +23,28 @@ export function getHungarianHolidays(year: number): Holiday[] {
 
   const easter = getEasterSunday(year);
 
+  const toIso = (date: Date) => format(date, "yyyy-MM-dd");
+  const fixed = (month: number, day: number) =>
+    toIso(new Date(year, month - 1, day));
+
+  console.log("easter friday", toIso(addDays(easter, -2)));
+  console.log("Easter", easter);
+  console.log("Easter monday", toIso(addDays(easter, 1)));
+
   const holidays: Holiday[] = [
-    { date: `${year}-01-01`, name: "Újév", emoji: "🎆" },
-    { date: `${year}-03-15`, name: "Nemzeti ünnep", emoji: "🇭🇺" },
-    { date: addDays(easter, -2), name: "Nagypéntek", emoji: "🐰" },
-    { date: addDays(easter, 1), name: "Húsvéthétfő", emoji: "🐰" },
-    { date: `${year}-05-01`, name: "Munka ünnepe", emoji: "💼" },
-    { date: addDays(easter, 50), name: "Pünkösdhétfő", emoji: "🕊" },
-    { date: `${year}-08-20`, name: "Államalapítás ünnepe", emoji: "🎇" },
-    { date: `${year}-10-23`, name: "Nemzeti ünnep", emoji: "🇭🇺" },
-    { date: `${year}-11-01`, name: "Mindenszentek", emoji: "🕯️" },
-    { date: `${year}-12-24`, name: "Szenteste", emoji: "🎄" },
-    { date: `${year}-12-25`, name: "Karácsony", emoji: "🎄" },
-    { date: `${year}-12-26`, name: "Karácsony másnapja", emoji: "🎄" },
+    { date: fixed(1, 1), name: "Újév", emoji: "🎆" },
+    { date: fixed(3, 15), name: "Nemzeti ünnep", emoji: "🇭🇺" },
+    { date: toIso(addDays(easter, -2)), name: "Nagypéntek", emoji: "🐰" },
+    { date: toIso(easter), name: "Húsvét vasárnap", emoji: "🐰" },
+    { date: toIso(addDays(easter, 1)), name: "Húsvéthétfő", emoji: "🐰" },
+    { date: fixed(5, 1), name: "Munka ünnepe", emoji: "💼" },
+    { date: toIso(addDays(easter, 50)), name: "Pünkösdhétfő", emoji: "🕊" },
+    { date: fixed(8, 20), name: "Államalapítás ünnepe", emoji: "🎇" },
+    { date: fixed(10, 23), name: "Nemzeti ünnep", emoji: "🇭🇺" },
+    { date: fixed(11, 1), name: "Mindenszentek", emoji: "🕯️" },
+    { date: fixed(12, 24), name: "Szenteste", emoji: "🎄" },
+    { date: fixed(12, 25), name: "Karácsony", emoji: "🎄" },
+    { date: fixed(12, 26), name: "Karácsony másnapja", emoji: "🎄" },
   ];
 
   const result = new Map<string, Holiday>();
@@ -46,17 +56,18 @@ export function getHungarianHolidays(year: number): Holiday[] {
 
   // add bridge days
   for (const h of holidays) {
-    const date = new Date(h.date);
-    const day = date.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+    const date = parseISO(h.date);
+    const day = getDay(date); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
 
     // Tuesday → Monday
     if (day === 2) {
       const monday = addDays(date, -1);
-      if (result.has(monday)) {
+      const mondayKey = toIso(monday);
+      if (result.has(mondayKey)) {
         continue;
       }
-      result.set(monday, {
-        date: monday,
+      result.set(mondayKey, {
+        date: mondayKey,
         name: "Pihenőnap",
         isBridgeDay: true,
       });
@@ -65,11 +76,12 @@ export function getHungarianHolidays(year: number): Holiday[] {
     // Thursday → Friday
     if (day === 4) {
       const friday = addDays(date, 1);
-      if (result.has(friday)) {
+      const fridayKey = toIso(friday);
+      if (result.has(fridayKey)) {
         continue;
       }
-      result.set(friday, {
-        date: friday,
+      result.set(fridayKey, {
+        date: fridayKey,
         name: "Pihenőnap",
         isBridgeDay: true,
       });
@@ -79,11 +91,4 @@ export function getHungarianHolidays(year: number): Holiday[] {
   return Array.from(result.values()).sort((a, b) =>
     a.date.localeCompare(b.date)
   );
-}
-
-// --- helpers ---
-function addDays(date: Date, days: number): string {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
 }

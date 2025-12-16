@@ -3,6 +3,7 @@ import { usePlannerContext } from "@/contexts/PlannerContext";
 import { format, startOfMonth, isSameMonth } from "date-fns";
 import { monthNames, weekdays } from "@/translations/hu";
 import { ImagePrinting, Sizes } from "@/contexts/PlannerContext.types";
+import { getEmojiImageUrl } from "@/utils/emoji";
 
 type WeeklyHorizontalViewProps = {
   daysOverride?: Date[];
@@ -32,6 +33,9 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
     weekNumber,
     daysInSelectedWeek,
     imagePrinting,
+    holidays,
+    holidayColor,
+    extraWorkDayColor,
   } = usePlannerContext();
   const textareaRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -78,7 +82,11 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
                 customFont ? "planner-font" : ""
               }`}
             >
-              {monthNames[monthIndex]} {year}
+              {monthNames[monthIndex]}
+              {!isSameMonth(days[0], monthStart) ||
+              !isSameMonth(days[6], monthStart)
+                ? ` / ${monthNames[monthIndex + 1]}`
+                : ""}
             </div>
             <div className={`text-xl mt-2 ${customFont ? "planner-font" : ""}`}>
               {effectiveWeekNumber || 0}. HÉT
@@ -90,11 +98,14 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
           {/* Days of the week */}
           {days.map((day, index) => {
             const dayNumber = format(day, "d");
+            const key = format(day, "yyyy-MM-dd");
+            const holiday = holidays?.find((h) => h.date === key);
+            const emojiUrl = holiday?.emoji && getEmojiImageUrl(holiday.emoji);
 
             return (
               <div
                 key={index}
-                className="flex flex-col rounded-lg border border-gray-200 overflow-hidden "
+                className="flex flex-col rounded-lg border border-gray-200 overflow-hidden"
                 style={{
                   height: getGridHeight(),
                   backgroundColor: containerColor,
@@ -102,18 +113,30 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
                 }}
               >
                 <div
-                  className={`flex justify-between items-center p-2 border-b border-gray-200  ${
-                    !isSameMonth(day, monthStart) ? "opacity-50" : ""
-                  }`}
-                  style={{ borderColor: dayBoxBorderColor }}
+                  className={`flex justify-between items-center p-2 border-b border-gray-200`}
+                  style={{
+                    borderColor: dayBoxBorderColor,
+                    backgroundColor: holiday
+                      ? holiday.isExtraWorkDay
+                        ? extraWorkDayColor
+                        : holidayColor
+                      : containerColor,
+                  }}
                 >
                   <span
-                    className={`text-m font-bold ${
+                    className={`text-m font-bold flex items-center ${
                       customFont ? "planner-font" : ""
                     }`}
                     style={{ color: dayBoxFontColor }}
                   >
                     {weekdays[index]}
+                    {emojiUrl && (
+                      <img
+                        src={emojiUrl}
+                        alt={holiday?.emoji}
+                        className="ml-1 h-4 w-4 inline-block align-middle"
+                      />
+                    )}
                   </span>
                   <div
                     className="border w-6 h-6 flex items-center justify-center rounded"
