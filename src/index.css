@@ -110,3 +110,11 @@
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji", system-ui, sans-serif !important;
 }
+
+/* Inline emoji images next to text (for holidays) */
+.emoji-inline {
+  width: 1.4em;
+  height: 1.4em;
+  margin-left: 2px;
+  margin-top: 0.1em;
+}

@@ -134,7 +134,7 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
                       <img
                         src={emojiUrl}
                         alt={holiday?.emoji}
-                        className="ml-1 h-4 w-4 inline-block align-middle"
+                        className="emoji-inline"
                       />
                     )}
                   </span>
