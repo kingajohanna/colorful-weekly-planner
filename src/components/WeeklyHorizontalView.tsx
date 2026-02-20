@@ -60,7 +60,7 @@ const WeeklyHorizontalView: React.FC<WeeklyHorizontalViewProps> = ({
     } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
       return 250;
     } else {
-      return 195;
+      return 196;
     }
   };
 

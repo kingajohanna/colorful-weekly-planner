@@ -46,7 +46,6 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
 
   const monthIndex = monthIndexOverride ?? currentMonth;
   const year = yearOverride ?? currentYear;
-  const effectiveWeekNumber = weekNumberOverride ?? weekNumber;
   const days = (daysOverride ?? daysInSelectedWeek) || [];
 
   // Get the current month's start date for isSameMonth check
@@ -75,7 +74,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
     } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
       return 122;
     } else {
-      return 95;
+      return 96;
     }
   };
 
@@ -108,7 +107,7 @@ const WeeklyVerticalView: React.FC<WeeklyVerticalViewProps> = ({
                 customFont ? "planner-font" : ""
               }`}
             >
-              {effectiveWeekNumber || 0}. HÉT
+              53. HÉT
             </div>
           </div>
         )}

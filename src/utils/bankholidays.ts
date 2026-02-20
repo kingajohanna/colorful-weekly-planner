@@ -2,7 +2,7 @@ import { Holiday } from "@/contexts/PlannerContext.types";
 import { addDays, format, getDay, parseISO } from "date-fns";
 
 export function getHungarianHolidays(year: number): Holiday[] {
-  // --- Easter calculation (Gregorian) ---
+  // --- Easter calculation ---
   function getEasterSunday(y: number): Date {
     const a = y % 19;
     const b = Math.floor(y / 100);
@@ -89,6 +89,6 @@ export function getHungarianHolidays(year: number): Holiday[] {
   }
 
   return Array.from(result.values()).sort((a, b) =>
-    a.date.localeCompare(b.date)
+    a.date.localeCompare(b.date),
   );
 }

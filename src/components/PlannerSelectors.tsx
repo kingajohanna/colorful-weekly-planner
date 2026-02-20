@@ -189,7 +189,7 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     title: string,
     color: string,
     setColor: (color: string) => void,
-    disabled?: boolean
+    disabled?: boolean,
   ) => {
     return (
       <DropdownMenuItem
@@ -240,12 +240,12 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             >
               Weekly vertical
             </SelectItem>
-            <SelectItem
+            {/* <SelectItem
               value={Templates.WeeklyVertical2Pages}
               data-testid="template-option-weekly-vertical-2-pages"
             >
               Weekly vertical 2 pages
-            </SelectItem>
+            </SelectItem> */}
           </SelectContent>
         </Select>
 
@@ -303,23 +303,23 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             {renderDropdownColorPicker(
               "Day Box Font Color",
               dayBoxFontColor,
-              setDayBoxFontColor
+              setDayBoxFontColor,
             )}
             {renderDropdownColorPicker(
               "Day Box Border Color",
               dayBoxBorderColor || "#E5E7EB",
               setDayBoxBorderColor || (() => {}),
-              false
+              false,
             )}
             {renderDropdownColorPicker(
               "Holiday Color",
               holidayColor,
-              setHolidayColor
+              setHolidayColor,
             )}
             {renderDropdownColorPicker(
               "Extra Work Day Color",
               extraWorkDayColor,
-              setExtraWorkDayColor
+              setExtraWorkDayColor,
             )}
             <DropdownMenuItem onClick={() => resetColors()}>
               Reset colors
@@ -335,12 +335,12 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
             {renderDropdownColorPicker(
               "Day Box Background Color",
               containerColor,
-              setContainerColor
+              setContainerColor,
             )}
             {renderDropdownColorPicker(
               "Background Color",
               backgroundColor,
-              setBackgroundColor
+              setBackgroundColor,
             )}
           </DropdownMenuContent>
         </DropdownMenu>

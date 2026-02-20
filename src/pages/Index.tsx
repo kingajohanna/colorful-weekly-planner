@@ -68,6 +68,16 @@ const PlannerApp = () => {
     const style = document.createElement("style");
     style.innerHTML = `
       @media print {
+        @page {
+          size: auto;
+          margin: 5mm;
+        }
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
         body {
           background-color: white !important;
         }

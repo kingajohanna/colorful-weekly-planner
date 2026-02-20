@@ -89,7 +89,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
       } else if (imagePrinting === ImagePrinting.PlaceholderFor11x17) {
         return 517;
       } else {
-        return 402;
+        return 405;
       }
     }
   };
@@ -199,7 +199,7 @@ const MonthlyPlanner: React.FC<MonthlyPlannerProps> = ({
                     </div>
                   </div>
                 );
-              })
+              }),
             )}
           </div>
         </div>
