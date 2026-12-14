@@ -7,14 +7,7 @@ import {
   extractDominantColor,
   getContrastingTextColor,
 } from "@/utils/backgroundColor";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Select,
   SelectContent,
@@ -185,31 +178,30 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
     setHolidays(getHungarianHolidays(currentYear));
   };
 
-  const renderDropdownColorPicker = (
+  // Rendered inside a Popover, not a DropdownMenu: DropdownMenu moves focus to
+  // the hovered item, which blurs the color input and closes the native picker.
+  const renderColorPicker = (
     title: string,
     color: string,
     setColor: (color: string) => void,
     disabled?: boolean,
   ) => {
     return (
-      <DropdownMenuItem
-        className="p-0"
-        disabled={disabled}
-        onSelect={(event) => event.preventDefault()}
-      >
-        <label className="flex items-center gap-2 px-2 py-1.5 cursor-pointer w-full">
-          <input
-            type="color"
-            className="h-6 w-6 border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-            disabled={disabled}
-          />
-          <span className="text-sm select-none">{title}</span>
-        </label>
-      </DropdownMenuItem>
+      <label className="flex items-center gap-2 rounded-sm px-2 py-1.5 cursor-pointer w-full hover:bg-accent has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed">
+        <input
+          type="color"
+          className="h-6 w-6 border-none cursor-pointer disabled:cursor-not-allowed"
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+          disabled={disabled}
+        />
+        <span className="text-sm select-none">{title}</span>
+      </label>
     );
   };
+
+  const colorMenuButtonClass =
+    "w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none";
 
   return (
     <div className="flex items-center gap-4 print:hidden flex-wrap flex-col planner-selectors">
@@ -292,58 +284,62 @@ const PlannerSelectors: React.FC<PlannerSelectorsProps> = () => {
           </SelectContent>
         </Select>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <Popover>
+          <PopoverTrigger asChild>
             <Button variant="outline" className="gap-2">
               Colors
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent style={{ width: "300px" }}>
-            {renderDropdownColorPicker("Font Color", fontColor, setFontColor)}
-            {renderDropdownColorPicker(
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-[300px] p-1">
+            {renderColorPicker("Font Color", fontColor, setFontColor)}
+            {renderColorPicker(
               "Day Box Font Color",
               dayBoxFontColor,
               setDayBoxFontColor,
             )}
-            {renderDropdownColorPicker(
+            {renderColorPicker(
               "Day Box Border Color",
               dayBoxBorderColor || "#E5E7EB",
               setDayBoxBorderColor || (() => {}),
               false,
             )}
-            {renderDropdownColorPicker(
-              "Holiday Color",
-              holidayColor,
-              setHolidayColor,
-            )}
-            {renderDropdownColorPicker(
+            {renderColorPicker("Holiday Color", holidayColor, setHolidayColor)}
+            {renderColorPicker(
               "Extra Work Day Color",
               extraWorkDayColor,
               setExtraWorkDayColor,
             )}
-            <DropdownMenuItem onClick={() => resetColors()}>
+            <button
+              type="button"
+              className={colorMenuButtonClass}
+              onClick={() => resetColors()}
+            >
               Reset colors
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>
+            </button>
+            <div className="-mx-1 my-1 h-px bg-muted" />
+            <div className="px-2 py-1.5 text-sm font-semibold">
               Background Colors - be careful with background colors, because
               print may not be as expected
-            </DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => handleImageBasedColorToggle()}>
+            </div>
+            <button
+              type="button"
+              className={colorMenuButtonClass}
+              onClick={() => handleImageBasedColorToggle()}
+            >
               Use image based color
-            </DropdownMenuItem>
-            {renderDropdownColorPicker(
+            </button>
+            {renderColorPicker(
               "Day Box Background Color",
               containerColor,
               setContainerColor,
             )}
-            {renderDropdownColorPicker(
+            {renderColorPicker(
               "Background Color",
               backgroundColor,
               setBackgroundColor,
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </PopoverContent>
+        </Popover>
 
         <div className="flex items-center align-end w-full">
           <Switch
